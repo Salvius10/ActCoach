@@ -5,6 +5,7 @@ import { asApiError, getCue, type Scene } from "@/lib/api";
 import { AUTO_GAIN_WARNING, MicError, useRecorder, type Recording } from "@/lib/recorder";
 import { sameMic, type SavedBaseline } from "@/lib/storage";
 import { ControlBar } from "./ControlBar";
+import { LiveWave } from "./LiveWave";
 import { RecordButton, formatSeconds } from "./RecordButton";
 import { SceneCard, type SceneFocus } from "./SceneCard";
 import { btnLink } from "./ui";
@@ -14,6 +15,8 @@ type Step = "ready" | "opening" | "loading-cue" | "cue" | "cue-blocked" | "cue-f
 interface Props {
   scene: Scene;
   saved: SavedBaseline;
+  /** Take number on this scene, for the slate. */
+  take?: number;
   onTake: (take: Recording) => void;
   /** The mic's deviceId differs from the one used for the mic check. */
   onMicChanged: () => void;
@@ -27,7 +30,7 @@ const CUE_PLAY_FAILED = "We couldn't play the other character's line.";
  * One take: tap -> mic (user gesture, needed on iOS) -> partner cue plays -> recording starts when it ends.
  * Recording never overlaps the cue, or the cue would leak into the take.
  */
-export function Recorder({ scene, saved, onTake, onMicChanged, onSceneExpired, onWarning }: Props) {
+export function Recorder({ scene, saved, take, onTake, onMicChanged, onSceneExpired, onWarning }: Props) {
   const rec = useRecorder();
   const [step, setStep] = useState<Step>("ready");
   const [problem, setProblem] = useState<string | null>(null);
@@ -199,12 +202,16 @@ export function Recorder({ scene, saved, onTake, onMicChanged, onSceneExpired, o
   }
 
   const recording = step === "recording";
-  const focus: SceneFocus = recording ? "dialogue" : step === "cue" || step === "loading-cue" || step === "cue-blocked" ? "partner" : null;
+  const focus: SceneFocus = recording
+    ? "dialogue"
+    : step === "cue" || step === "loading-cue" || step === "cue-blocked"
+      ? "partner"
+      : null;
 
   let mode: "record" | "play" | "stop" | "busy" = "record";
   let label = "Start the scene: play their line, then record yours";
   let onClick: (() => void) | undefined = () => void begin();
-  let title = "Ready?";
+  let title = "Places, please";
   let detail = "Tap to hear their line. Recording starts the moment they finish.";
   let canSkip = false;
 
@@ -257,43 +264,70 @@ export function Recorder({ scene, saved, onTake, onMicChanged, onSceneExpired, o
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <SceneCard scene={scene} focus={focus} />
-
-      <ControlBar
-        live={recording}
-        title={title}
-        detail={detail}
-        button={
-          <RecordButton mode={mode} label={label} onClick={onClick} secondsLeft={rec.secondsLeft} maxSeconds={rec.maxSeconds} />
-        }
-      >
-        {recording && (
-          <p className="text-lg font-semibold tabular-nums text-ink">
-            {formatSeconds(rec.secondsLeft)} <span className="text-sm font-normal text-muted">left</span>
-          </p>
-        )}
-        {/* Problems live in the sticky bar so they're never scrolled out of sight. */}
-        {problem && (
-          <p role="alert" className="text-sm leading-snug text-bad">
-            {problem}
-          </p>
-        )}
-        {canSkip && (
-          <div>
-            <button type="button" onClick={skipCue} className={`${btnLink} -ml-2`}>
-              Skip cue
-            </button>
-          </div>
-        )}
-        {step === "cue-failed" && (
-          <div>
-            <button type="button" onClick={retryCue} className={`${btnLink} -ml-2`}>
-              Try the cue again
-            </button>
-          </div>
-        )}
-      </ControlBar>
+    <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1.55fr)_minmax(21rem,1fr)] lg:items-start lg:gap-10">
+      <SceneCard scene={scene} focus={focus} take={take} />
+      <div className="contents lg:sticky lg:top-24 lg:flex lg:flex-col lg:gap-4">
+        <ControlBar
+          live={recording}
+          title={title}
+          detail={detail}
+          timecode={recording ? formatSeconds(rec.secondsLeft) : undefined}
+          strip={recording ? <LiveWave active getStream={rec.getStream} /> : undefined}
+          button={
+            <RecordButton
+              mode={mode}
+              label={label}
+              onClick={onClick}
+              secondsLeft={rec.secondsLeft}
+              maxSeconds={rec.maxSeconds}
+            />
+          }
+        >
+          {/* Problems live in the sticky bar so they're never scrolled out of sight. */}
+          {problem && (
+            <p role="alert" className="text-sm leading-snug text-bad">
+              {problem}
+            </p>
+          )}
+          {canSkip && (
+            <div>
+              <button type="button" onClick={skipCue} className={`${btnLink} -ml-2`}>
+                Skip cue
+              </button>
+            </div>
+          )}
+          {step === "cue-failed" && (
+            <div>
+              <button type="button" onClick={retryCue} className={`${btnLink} -ml-2`}>
+                Try the cue again
+              </button>
+            </div>
+          )}
+        </ControlBar>
+        <DeckHints />
+      </div>
     </div>
+  );
+}
+
+/** Desktop only: what the deck will do, so the side column reads as a director's call sheet. */
+function DeckHints() {
+  return (
+    <ol
+      aria-hidden="true"
+      className="hidden flex-col gap-3 rounded-3xl bg-white/[0.02] px-5 py-5 shadow-[inset_0_0_0_1px_rgb(255_255_255/0.06)] lg:flex"
+    >
+      {[
+        ["Cue", "Their line plays first."],
+        ["Action", "Recording starts when it ends. Say your line."],
+        ["Cut", "Tap stop. Scoring takes a few seconds."],
+      ].map(([k, v], i) => (
+        <li key={k} className="flex items-baseline gap-3">
+          <span className="kicker w-5 text-spot">{String(i + 1).padStart(2, "0")}</span>
+          <span className="kicker w-14 text-ink">{k}</span>
+          <span className="text-sm leading-snug text-muted">{v}</span>
+        </li>
+      ))}
+    </ol>
   );
 }

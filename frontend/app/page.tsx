@@ -14,7 +14,7 @@ import { MoodPicker } from "@/components/MoodPicker";
 import { Recorder } from "@/components/Recorder";
 import { Results } from "@/components/Results";
 import { SceneCard } from "@/components/SceneCard";
-import { ScreenHeading, Spinner, SpotlightIcon, btnLink, btnPrimary } from "@/components/ui";
+import { Leader, ScreenHeading, SpotlightIcon, btnLink, btnPrimary, stagger } from "@/components/ui";
 import { asApiError, createScene, health, submitTake, type Scene, type TakeResult } from "@/lib/api";
 import { languageInfo, type Lang } from "@/lib/lines";
 import type { Recording } from "@/lib/recorder";
@@ -37,7 +37,10 @@ const LANGUAGE_MISMATCH = "This scene is in a different language from your mic c
 
 /** Errors where sending the same request again can work. */
 function canResend(code: string): boolean {
-  return ["BUSY", "LIMIT_REACHED", "NETWORK", "TIMEOUT", "BAD_RESPONSE", "UNKNOWN"].includes(code) || code.startsWith("HTTP_5");
+  return (
+    ["BUSY", "LIMIT_REACHED", "NETWORK", "TIMEOUT", "BAD_RESPONSE", "UNKNOWN"].includes(code) ||
+    code.startsWith("HTTP_5")
+  );
 }
 
 export default function Home() {
@@ -54,6 +57,8 @@ export default function Home() {
   const [takeUrl, setTakeUrl] = useState<string | null>(null);
   /** Remounts the recorder for every new attempt. */
   const [attempt, setAttempt] = useState(0);
+  /** Take number on the current scene, for the slate ("Take 02"). */
+  const [takeNo, setTakeNo] = useState(1);
 
   const takeUrlRef = useRef<string | null>(null);
   const lastTakeRef = useRef<Recording | null>(null);
@@ -140,6 +145,7 @@ export default function Home() {
       setScene(s);
       setPrevious(null);
       setResult(null);
+      setTakeNo(1);
       setAttempt((a) => a + 1);
     } catch (e) {
       if (req !== sceneReqRef.current) return;
@@ -193,6 +199,7 @@ export default function Home() {
   }
 
   function retrySameScene() {
+    setTakeNo((t) => t + 1);
     setPrevious(result);
     setResult(null);
     setError(null);
@@ -221,137 +228,209 @@ export default function Home() {
 
   const info = language ? languageInfo(language) : null;
   const showNav = phase === "scene" || phase === "results";
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const slate =
+    phase === "language"
+      ? "The audition"
+      : phase === "mic-check"
+        ? "Sound check"
+        : phase === "analysing"
+          ? "Developing"
+          : phase === "results"
+            ? `Dailies · Take ${pad(takeNo)}`
+            : scene
+              ? `On set · Take ${pad(takeNo)}`
+              : "Casting";
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-xl flex-col px-4">
-      <header className="flex items-center justify-between gap-3 py-4">
-        <p className="flex min-w-0 items-center gap-2 whitespace-nowrap font-display text-base font-semibold text-ink sm:text-lg">
-          <SpotlightIcon className="h-6 w-6 shrink-0 text-spot" />
-          Voice Acting Coach
-        </p>
-        {info && phase !== "language" && phase !== "analysing" && (
-          <button
-            type="button"
-            onClick={() => setPhase("language")}
-            className={`${btnLink} shrink-0 gap-1.5 whitespace-nowrap rounded-full border border-stage-600 px-3 no-underline! hover:border-spot/70`}
-            aria-label={`Language: ${info.name}. Change language`}
-          >
-            <span lang={info.htmlLang}>{info.native}</span>
-            <span aria-hidden="true" className="text-xs text-muted">
-              change
+    <div className="flex min-h-dvh flex-col">
+      {/* Viewfinder HUD: full-bleed so its fade has no edges on wide screens; content stays on the column. */}
+      <header className="sticky top-0 z-30 bg-[linear-gradient(180deg,var(--color-void)_0%,rgb(5_4_5/0.92)_60%,transparent_100%)] pt-[max(0.9rem,env(safe-area-inset-top))] pb-5">
+        <div className="mx-auto flex w-full max-w-xl lg:max-w-6xl lg:px-10 items-center justify-between gap-3 px-4">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/[0.04] shadow-[inset_0_0_0_1px_rgb(255_255_255/0.1)]">
+              <SpotlightIcon className="h-5 w-5 text-spot" />
             </span>
-          </button>
-        )}
+            <div className="min-w-0 leading-none">
+              <p className="truncate font-display text-[1.2rem] leading-none text-ink">Voice Acting Coach</p>
+              <p key={slate} aria-live="polite" className="kicker reveal mt-1 truncate text-spot">
+                {slate}
+              </p>
+            </div>
+          </div>
+          {info && phase !== "language" && phase !== "analysing" && (
+            <button
+              type="button"
+              onClick={() => setPhase("language")}
+              className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full bg-white/[0.04] px-3.5 shadow-[inset_0_0_0_1px_rgb(255_255_255/0.1)] transition-[background-color,transform] duration-150 hover:bg-white/[0.08] active:scale-[0.96]"
+              aria-label={`Language: ${info.name}. Change language`}
+            >
+              <span lang={info.htmlLang} className="text-sm text-ink">
+                {info.native}
+              </span>
+              <span aria-hidden="true" className="kicker text-muted">
+                Change
+              </span>
+            </button>
+          )}
+        </div>
       </header>
 
-      <main className="flex flex-1 flex-col gap-4 pb-6">
-        <WarningBanner warnings={warnings} onDismiss={() => setWarnings([])} />
+      <div className="mx-auto flex w-full max-w-xl lg:max-w-6xl lg:px-10 flex-1 flex-col px-4">
+        <main className="flex flex-1 flex-col gap-5 pb-8 lg:gap-8 lg:pt-6">
+          <WarningBanner warnings={warnings} onDismiss={() => setWarnings([])} />
 
-        {phase === "language" && <LanguagePicker current={language} onPick={chooseLanguage} />}
+          {phase === "language" && <LanguagePicker current={language} onPick={chooseLanguage} />}
 
-        {phase === "mic-check" && language && (
-          <MicCheck
-            key={language}
-            language={language}
-            notice={micNotice}
-            onDone={micCheckDone}
-            onWarning={addWarning}
-            onChangeLanguage={() => setPhase("language")}
-          />
-        )}
+          {phase === "mic-check" && language && (
+            <MicCheck
+              key={language}
+              language={language}
+              notice={micNotice}
+              onDone={micCheckDone}
+              onWarning={addWarning}
+              onChangeLanguage={() => setPhase("language")}
+            />
+          )}
 
-        {phase === "scene" && language && !saved && (
-          <section className="card flex flex-col gap-4 p-5">
-            <ScreenHeading>First, a quick mic check.</ScreenHeading>
-            <button type="button" onClick={redoMicCheck} className={btnPrimary}>
-              Start the mic check
-            </button>
-          </section>
-        )}
-
-        {phase === "scene" && language && saved && (
-          <>
-            {error && (
-              // What the banner offers depends on the code (BUILD.md §5 and the API contract).
-              // NOT_ENOUGH_SPEECH / DIFFERENT_LINES get no button: the recorder right below is the retake.
-              <ErrorBanner message={error.message}>
-                {sceneGone && (
-                  <BannerButton primary onClick={newScene}>
-                    New scene
-                  </BannerButton>
-                )}
-                {!sceneGone && error.context === "take" && error.resendable && (
-                  <BannerButton primary onClick={resendTake}>
-                    Try again
-                  </BannerButton>
-                )}
-                {error.context === "scene" && (
-                  <BannerButton primary onClick={retryScene}>
-                    Try again
-                  </BannerButton>
-                )}
-              </ErrorBanner>
-            )}
-            {scene ? (
-              sceneGone ? (
-                <SceneCard scene={scene} />
-              ) : (
-                <Recorder
-                  key={`${scene.scene_id}:${attempt}`}
-                  scene={scene}
-                  saved={saved}
-                  onTake={(t) => void submit(t)}
-                  onMicChanged={micChanged}
-                  onSceneExpired={sceneExpired}
-                  onWarning={addWarning}
-                />
-              )
-            ) : (
-              <MoodPicker loading={sceneLoading} onPick={(m) => void requestScene(m)} />
-            )}
-          </>
-        )}
-
-        {phase === "analysing" && scene && (
-          <section aria-labelledby="analysing-title" className="flex flex-col gap-4">
-            <div className="card flex flex-col items-center gap-4 px-5 py-8 text-center" role="status">
-              <Spinner className="h-10 w-10 text-spot" />
-              <ScreenHeading id="analysing-title">Analysing your take…</ScreenHeading>
-              <p className="text-muted">Timing your words and measuring your voice. This takes a few seconds.</p>
-            </div>
-            <SceneCard scene={scene} />
-          </section>
-        )}
-
-        {phase === "results" && result && language && (
-          <Results
-            result={result}
-            previous={previous}
-            takeUrl={takeUrl}
-            language={language}
-            onRetry={retrySameScene}
-            onNewScene={newScene}
-          />
-        )}
-
-        {showNav && (
-          <nav aria-label="More options" className="flex flex-wrap gap-x-4 gap-y-1 pt-1">
-            {phase === "scene" && scene && !sceneLoading && (
-              <button type="button" onClick={newScene} className={btnLink}>
-                New scene
+          {phase === "scene" && language && !saved && (
+            <section className="panel reveal flex flex-col gap-5 p-6">
+              <p className="kicker text-spot">Before the first take</p>
+              <ScreenHeading className="font-display text-[2.4rem] leading-[1.02] text-ink">
+                First, a quick sound check.
+              </ScreenHeading>
+              <button type="button" onClick={redoMicCheck} className={btnPrimary}>
+                Start the sound check
               </button>
-            )}
-            <button type="button" onClick={redoMicCheck} className={btnLink}>
-              Redo mic check
-            </button>
-          </nav>
-        )}
-      </main>
+            </section>
+          )}
 
-      <footer className="border-t border-white/5 py-5 text-xs leading-relaxed text-muted">
-        Scenes and tips by Sarvam 105B · word timing by Saaras v4 · the other character&apos;s voice by Bulbul v4.
-        Scores are measured from your voice, never written by an LLM.
-      </footer>
+          {phase === "scene" && language && saved && (
+            <>
+              {error && (
+                // What the banner offers depends on the code (BUILD.md §5 and the API contract).
+                // NOT_ENOUGH_SPEECH / DIFFERENT_LINES get no button: the recorder right below is the retake.
+                <ErrorBanner message={error.message}>
+                  {sceneGone && (
+                    <BannerButton primary onClick={newScene}>
+                      New scene
+                    </BannerButton>
+                  )}
+                  {!sceneGone && error.context === "take" && error.resendable && (
+                    <BannerButton primary onClick={resendTake}>
+                      Try again
+                    </BannerButton>
+                  )}
+                  {error.context === "scene" && (
+                    <BannerButton primary onClick={retryScene}>
+                      Try again
+                    </BannerButton>
+                  )}
+                </ErrorBanner>
+              )}
+              {scene ? (
+                sceneGone ? (
+                  <SceneCard scene={scene} take={takeNo} />
+                ) : (
+                  <Recorder
+                    key={`${scene.scene_id}:${attempt}`}
+                    scene={scene}
+                    saved={saved}
+                    take={takeNo}
+                    onTake={(t) => void submit(t)}
+                    onMicChanged={micChanged}
+                    onSceneExpired={sceneExpired}
+                    onWarning={addWarning}
+                  />
+                )
+              ) : (
+                <MoodPicker loading={sceneLoading} onPick={(m) => void requestScene(m)} />
+              )}
+            </>
+          )}
+
+          {phase === "analysing" && scene && (
+            <section
+              aria-labelledby="analysing-title"
+              className="flex flex-1 flex-col items-center justify-center gap-7 py-10 text-center"
+              role="status"
+            >
+              <div className="reveal">
+                <Leader size={176} />
+              </div>
+              <div className="flex flex-col items-center gap-4">
+                <p className="kicker reveal text-spot" style={stagger(1)}>
+                  Take {pad(takeNo)} · in the lab
+                </p>
+                <ScreenHeading
+                  id="analysing-title"
+                  className="reveal font-display text-[2.8rem] leading-[1] text-ink sm:text-6xl lg:text-8xl"
+                  style={stagger(2)}
+                >
+                  Developing <em className="text-tungsten pr-[0.08em]">your take</em>
+                </ScreenHeading>
+                <ol className="mt-1 flex flex-col items-center gap-2.5">
+                  {["Timing your words", "Measuring your voice", "Writing the director's notes"].map((step, i) => (
+                    <li
+                      key={step}
+                      className="kicker reveal flex items-center gap-2.5 text-muted"
+                      style={stagger(0, 500 + i * 700)}
+                    >
+                      <span aria-hidden="true" className="h-1 w-1 rounded-full bg-spot" />
+                      {step}
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            </section>
+          )}
+
+          {phase === "results" && result && language && (
+            <Results
+              result={result}
+              previous={previous}
+              takeUrl={takeUrl}
+              language={language}
+              take={takeNo}
+              onRetry={retrySameScene}
+              onNewScene={newScene}
+            />
+          )}
+
+          {showNav && (
+            <nav aria-label="More options" className="flex flex-wrap justify-center gap-x-5 gap-y-1 pt-1">
+              {phase === "scene" && scene && !sceneLoading && (
+                <button type="button" onClick={newScene} className={btnLink}>
+                  New scene
+                </button>
+              )}
+              <button type="button" onClick={redoMicCheck} className={btnLink}>
+                Redo sound check
+              </button>
+            </nav>
+          )}
+        </main>
+
+        {/* End credits */}
+        <footer className="flex flex-col items-center gap-3 pt-6 pb-8 text-center lg:mt-10 lg:flex-row lg:justify-between lg:gap-10 lg:pt-8 lg:pb-10 lg:text-left lg:shadow-[inset_0_1px_0_rgb(255_255_255/0.07)]">
+          <span aria-hidden="true" className="h-px w-16 bg-linear-to-r from-transparent via-white/25 to-transparent lg:hidden" />
+          <dl className="grid grid-cols-3 gap-4 lg:gap-12">
+            {[
+              ["Scenes & notes", "Sarvam 105B"],
+              ["Word timing", "Saaras v4"],
+              ["Their voice", "Bulbul v4"],
+            ].map(([role, who]) => (
+              <div key={role} className="flex flex-col gap-1">
+                <dt className="kicker text-[0.6rem] text-muted">{role}</dt>
+                <dd className="font-display text-base leading-none text-ink/90">{who}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="max-w-xs text-xs leading-relaxed text-muted lg:order-first lg:max-w-sm lg:text-sm">
+            Scores are measured from your voice, never written by an LLM.
+          </p>
+        </footer>
+      </div>
     </div>
   );
 }

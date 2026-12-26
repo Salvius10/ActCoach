@@ -132,6 +132,39 @@ Every error we hit while building: what happened, what caused it, how we fixed i
   "Add a pause right before empire." / "Slow down on but and would." Tamil the same.
 - **Status:** fixed.
 
+### E17 (seen again). Feeling words still show up in Delivery-mode tips
+- **When:** 27 Dec, redesign walk-through, 2 of 2 takes on a "dying villain" scene.
+- **Symptom:** "Add more pauses so the sadness isn't clear yet." / "Lower your pitch before final so the relief comes
+  through." The fact each tip fixes is right (pauses too few, pitch too high); the feeling clause is invented.
+- **Status:** **open.** Not fixed in this round (design work only). Next step: strip or reject tips that name a feeling
+  when no feeling was measured (a word check in `prompts.check_tips`, falling back to `template_tips`).
+
+### E18. Spotlight beam and haze invisible after the redesign
+- **When:** 27 Dec, first look at the new design.
+- **Symptom:** flat black page; none of the `.atmos` layers showed.
+- **Cause:** the layers sit at `z-index: -1`, and `body` had a background colour, which paints over negative-z children
+  of the root stacking context. The beam's conic gradient was also aimed up, off the screen.
+- **Fix:** only `html` paints the background; the cone is centred on 180° (pointing down from the top edge).
+- **Status:** fixed.
+
+### E19. Desktop: the sticky score rail slid over the A/B players and the buttons
+- **When:** 27 Dec, desktop results screen, scrolling down.
+- **Cause:** a sticky element is limited by its parent; the rail's parent was the whole results grid, so it kept sticking
+  past the two-column part into the full-width rows below it.
+- **Fix:** the two columns get their own wrapper (`display: contents` on phones, grid on desktop), so the rail stops there.
+- **Status:** fixed.
+
+### E20. Desktop: the page jumped under the header when a take started
+- **Cause:** the phone fix from E14 (scroll the active line into view above the sticky deck) also ran on desktop.
+- **Fix:** it only runs below 1024 px; on desktop the whole scene is already beside the deck.
+- **Status:** fixed.
+
+### E21. Desktop: side columns sat a few pixels lower than the main column
+- **Cause:** sticky `top` (112 px) was larger than where the columns naturally start (~105 px), so they were pushed down
+  even at rest. Also: the header's fade had hard edges on wide screens because it was only as wide as the content column.
+- **Fix:** sticky `top` is 96 px; the header is full width with its content on the column.
+- **Status:** fixed.
+
 ### Not an error: "It looks like you switched microphones" during the automated browser test
 - Our test replaced the mic with a WebAudio stream; Chrome gives every such stream a new `deviceId`
   (`WebAudio-<uuid>`), so the app correctly asked for a new mic check. Real mics keep a stable id per site.

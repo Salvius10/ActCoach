@@ -1,6 +1,7 @@
 "use client";
 
 import { BAR_KEYS, type Bar, type BarKey, type Side, type TakeResult } from "@/lib/api";
+import { stagger } from "./ui";
 
 const NAMES: Record<BarKey, string> = {
   pitch: "Pitch",
@@ -48,58 +49,68 @@ export function ScoreBars({ bars, previous }: Props) {
   const keys = BAR_KEYS.filter((k) => bars[k]);
   if (keys.length === 0) return null;
   return (
-    <ul className="flex flex-col gap-4" aria-label="How each part of your delivery scored">
-      {keys.map((k) => (
-        <BarRow key={k} name={k} bar={bars[k] as Bar} previous={previous?.[k]} />
+    <ul className="flex flex-col gap-5" aria-label="How each part of your delivery scored">
+      {keys.map((k, i) => (
+        <BarRow key={k} index={i} name={k} bar={bars[k] as Bar} previous={previous?.[k]} />
       ))}
     </ul>
   );
 }
 
-function BarRow({ name, bar, previous }: { name: BarKey; bar: Bar; previous?: Bar }) {
+function BarRow({ index, name, bar, previous }: { index: number; name: BarKey; bar: Bar; previous?: Bar }) {
   const pct = bar.of > 0 ? Math.max(0, Math.min(100, (bar.got / bar.of) * 100)) : 0;
   const onTarget = bar.side === "ok" && !bar.missed_word;
   // In range overall, but the one pause that mattered was skipped.
   const words = bar.side === "ok" && bar.missed_word ? "a key pause is missing" : sideWords(name, bar.side);
   const delta = previous ? bar.got - previous.got : null;
   const deltaText = delta === null ? null : formatDelta(delta);
-  const deltaTone = delta === null || Math.abs(delta) < 0.05 ? "text-muted" : delta > 0 ? "text-good" : "text-warn";
+  const deltaTone =
+    delta === null || Math.abs(delta) < 0.05
+      ? "text-muted bg-white/[0.05]"
+      : delta > 0
+        ? "text-good bg-good/10"
+        : "text-warn bg-warn/10";
 
   return (
-    <li className="flex flex-col gap-1.5">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-        <p className="text-base">
-          <span className="font-semibold text-ink">{NAMES[name]}</span>
-          <span className="text-muted"> — </span>
-          <span className={onTarget ? "text-good" : "text-warn"}>
+    <li className="flex flex-col gap-2">
+      <div className="flex items-baseline justify-between gap-3">
+        <p className="flex min-w-0 flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+          <span className="kicker text-ink">{NAMES[name]}</span>
+          <span className={`text-sm ${onTarget ? "text-good" : "text-warn"}`}>
             <span aria-hidden="true">{onTarget ? "✓ " : "↻ "}</span>
             {words}
           </span>
         </p>
-        <p className="flex items-baseline gap-2 text-sm tabular-nums">
+        <p className="flex shrink-0 items-baseline gap-2 font-mono text-xs tabular-nums">
           {deltaText && (
-            <span className={`rounded-full bg-stage-800 px-2 py-0.5 font-semibold ${deltaTone}`}>
-              <span className="sr-only">Change since your last take: </span>
-              {NAMES[name]} {deltaText}
+            <span className={`rounded-full px-2 py-0.5 font-medium ${deltaTone}`}>
+              <span className="sr-only">Change since your last take: {NAMES[name]} </span>
+              {deltaText}
             </span>
           )}
           <span className="text-muted">
-            {formatGot(bar.got)}
+            <span className="text-sm text-ink">{formatGot(bar.got)}</span>
             <span aria-hidden="true">/</span>
             <span className="sr-only"> out of </span>
             {bar.of}
           </span>
         </p>
       </div>
-      <div aria-hidden="true" className="h-3 overflow-hidden rounded-full bg-stage-700">
+      {/* Exposure meter: ten ticks, fill grows in from the left. */}
+      <div aria-hidden="true" className="relative h-2 overflow-hidden rounded-full bg-white/[0.06]">
         <div
-          className={`h-full rounded-full transition-[width] duration-700 ease-out ${onTarget ? "bg-good" : "bg-warn"}`}
-          style={{ width: `${pct}%` }}
+          className={`meter-fill absolute inset-y-0 left-0 rounded-full ${
+            onTarget
+              ? "bg-[linear-gradient(90deg,#2f9e95,var(--color-good))] shadow-[0_0_12px_rgb(127_227_180/0.45)]"
+              : "bg-[linear-gradient(90deg,var(--color-ember),var(--color-spot))] shadow-[0_0_12px_rgb(242_178_87/0.4)]"
+          }`}
+          style={{ width: `${pct}%`, ...stagger(index) }}
         />
+        <div className="absolute inset-0 bg-[repeating-linear-gradient(90deg,transparent_0,transparent_calc(10%-1px),rgb(5_4_5/0.9)_calc(10%-1px),rgb(5_4_5/0.9)_10%)]" />
       </div>
       {bar.missed_word && (
         <p className="text-sm text-muted">
-          Try a pause before <span className="font-semibold text-ink">“{bar.missed_word}”</span>.
+          Try a pause before <span className="font-display text-base text-ink">“{bar.missed_word}”</span>
         </p>
       )}
     </li>

@@ -169,6 +169,9 @@ export function useRecorder(maxSeconds: number = MAX_SECONDS) {
     return Boolean(track && track.readyState === "live");
   }, []);
 
+  /** The open mic stream, for the live waveform only. Call from effects or handlers, never during render. */
+  const getStream = useCallback(() => streamRef.current, []);
+
   /** Stop now (big stop button). Ignored in the first MIN_STOP_MS. */
   const stop = useCallback(() => {
     const rec = recorderRef.current;
@@ -240,5 +243,5 @@ export function useRecorder(maxSeconds: number = MAX_SECONDS) {
     });
   }, [clearTimers, teardown, maxSeconds]);
 
-  return { status, secondsLeft, maxSeconds, openMic, hasMic, record, stop, release };
+  return { status, secondsLeft, maxSeconds, openMic, hasMic, getStream, record, stop, release };
 }

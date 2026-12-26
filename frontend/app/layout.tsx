@@ -1,9 +1,27 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Noto_Sans, Noto_Sans_Devanagari, Noto_Sans_Tamil } from "next/font/google";
+import {
+  Instrument_Serif,
+  JetBrains_Mono,
+  Noto_Sans,
+  Noto_Sans_Devanagari,
+  Noto_Sans_Tamil,
+  Noto_Serif_Devanagari,
+  Noto_Serif_Tamil,
+} from "next/font/google";
 import "./globals.css";
 
+// Body
 const notoSans = Noto_Sans({ subsets: ["latin"], variable: "--font-noto-sans", display: "swap" });
-// Tamil and Devanagari load only when those glyphs appear (unicode-range), so no preload.
+// Display (cinematic serif) + slate labels (mono)
+const instrument = Instrument_Serif({
+  weight: "400",
+  style: ["normal", "italic"],
+  subsets: ["latin"],
+  variable: "--font-instrument",
+  display: "swap",
+});
+const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", display: "swap" });
+// Indian scripts load only when their glyphs appear (unicode-range), so no preload.
 const notoTamil = Noto_Sans_Tamil({ subsets: ["tamil"], variable: "--font-noto-tamil", display: "swap", preload: false });
 const notoDevanagari = Noto_Sans_Devanagari({
   subsets: ["devanagari"],
@@ -11,7 +29,13 @@ const notoDevanagari = Noto_Sans_Devanagari({
   display: "swap",
   preload: false,
 });
-const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces", display: "swap" });
+const serifTamil = Noto_Serif_Tamil({ subsets: ["tamil"], variable: "--font-serif-tamil", display: "swap", preload: false });
+const serifDevanagari = Noto_Serif_Devanagari({
+  subsets: ["devanagari"],
+  variable: "--font-serif-devanagari",
+  display: "swap",
+  preload: false,
+});
 
 export const metadata: Metadata = {
   title: "Voice Acting Coach",
@@ -21,17 +45,27 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#0b0809",
+  themeColor: "#050405",
   colorScheme: "dark",
 };
 
+const fontVars = [notoSans, instrument, jetbrains, notoTamil, notoDevanagari, serifTamil, serifDevanagari]
+  .map((f) => f.variable)
+  .join(" ");
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="en"
-      className={`${notoSans.variable} ${notoTamil.variable} ${notoDevanagari.variable} ${fraunces.variable} h-full`}
-    >
-      <body className="min-h-full font-sans">{children}</body>
+    <html lang="en" className={`${fontVars} h-full`}>
+      <body className="min-h-full font-sans">
+        {/* The set: key light, haze, vignette, grain. Purely decorative. */}
+        <div className="atmos" aria-hidden="true">
+          <div className="atmos__haze" />
+          <div className="atmos__beam" />
+          <div className="atmos__vignette" />
+          <div className="atmos__grain" />
+        </div>
+        {children}
+      </body>
     </html>
   );
 }

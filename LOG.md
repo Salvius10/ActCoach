@@ -126,3 +126,27 @@ Chrome at phone size, mic replaced by a WebAudio stream playing Bulbul audio (a 
 
 ### Ready to commit
 `git add -n .` → 54 files. No `.env`, no audio, no `node_modules`/`.venv`/`.next`, and the key appears nowhere but `backend/.env`.
+
+### Frontend redesign: "On Set" (27 Dec, lead)
+Cinematic look, same behaviour: the state machine, API calls, error paths and storage are unchanged.
+- **Look:** a dark sound stage with a swaying tungsten key light, haze, vignette and film grain (`.atmos` layers in
+  `layout.tsx`). Instrument Serif display type (Noto Serif Tamil/Devanagari for Indian scripts), JetBrains Mono labels,
+  glass panels with layered shadows instead of borders, viewfinder corner marks.
+- **Story of a take:** header slate changes by phase (The audition → Sound check → Casting → On set · Take 0N →
+  Developing → Dailies · Take 0N). Film-leader countdown while a scene is written and while a take is analysed.
+- **Screens:** masked headline reveal + language title cards; genre-tagged mood cards ("Surprise me" with a light sweep,
+  your own mood as an "INT." slugline); sound-check line in a viewfinder; scene set as a screenplay page (amber + equaliser
+  while the cue plays, tally-red + REC while recording); record deck with a dial ring, timecode and live waveform
+  (`LiveWave.tsx`, Web Audio analyser on the open mic stream); results as dailies: count-up score with an anamorphic
+  flare (`CountUp.tsx`), "You played it as", director's notes, exposure-meter bars, A/B players (`TakePlayer.tsx`, one plays
+  at a time, handles webm's Infinity duration), "Take 0N+1" / "New scene".
+- **Desktop (≥1024 px):** two-column compositions on a 72 rem container. Landing: headline + steps left, languages right.
+  Casting: headline + Surprise me + write-your-own left, mood wall right. Sound check: instructions left, slate + deck right.
+  Scene: screenplay left, sticky deck + call sheet (Cue / Action / Cut) right. Results: sticky score rail left, notes +
+  readout right, A/B and actions full width. Phones keep one column with the deck stuck to the bottom.
+- **Motion:** staggered blur-to-sharp reveals, ease-out-expo, only transform/opacity animated, press scale on buttons,
+  tabular numbers on timers and scores. `prefers-reduced-motion` turns all of it off (static beam, no grain, no count-up).
+- **Checked:** `tsc`, lint and `npm run build` clean. Full round in Chrome at 1920 px against the real backend and Sarvam
+  (mic check → "dying villain" scene → cue → take → Delivery score 73 → Take 02 → 71 with "−2 since take 01" and per-bar
+  changes), A/B players (one at a time, 3.1 s / 3.7 s), landing at 390 px in a phone-sized frame. No console errors.
+  Bugs found and fixed on the way: E18–E21. Not yet seen on a real phone.

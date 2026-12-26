@@ -7,8 +7,9 @@ import { AUTO_GAIN_WARNING, MicError, useRecorder, type Recording } from "@/lib/
 import { saveBaseline, type SavedBaseline } from "@/lib/storage";
 import { ControlBar } from "./ControlBar";
 import { BannerButton, ErrorBanner } from "./ErrorBanner";
+import { LiveWave } from "./LiveWave";
 import { RecordButton, formatSeconds } from "./RecordButton";
-import { ScreenHeading, Spinner, btnLink } from "./ui";
+import { ScreenHeading, btnLink, stagger } from "./ui";
 
 interface Props {
   language: Lang;
@@ -54,7 +55,10 @@ export function MicCheck({ language, notice, onDone, onWarning, onChangeLanguage
       deviceId = mic.deviceId;
       if (mic.autoGain) onWarning(AUTO_GAIN_WARNING);
     } catch (e) {
-      setError({ message: e instanceof MicError ? e.message : "We couldn't start your microphone. Try again.", resend: false });
+      setError({
+        message: e instanceof MicError ? e.message : "We couldn't start your microphone. Try again.",
+        resend: false,
+      });
       return;
     }
     let take: Recording;
@@ -77,7 +81,7 @@ export function MicCheck({ language, notice, onDone, onWarning, onChangeLanguage
     if (last) void upload(last.take, last.deviceId);
   }
 
-  let title = "Ready?";
+  let title = "Ready when you are";
   let detail = "Tap the mic, then read the line above.";
   if (opening) {
     title = "Getting your mic…";
@@ -87,69 +91,122 @@ export function MicCheck({ language, notice, onDone, onWarning, onChangeLanguage
     detail = "Tap stop when you finish.";
   } else if (uploading) {
     title = "Listening…";
-    detail = "Learning how your normal voice sounds.";
+    detail = "Learning how your everyday voice sounds.";
   }
 
   return (
-    <section aria-labelledby="mic-check-title" className="flex flex-col gap-5">
-      <div className="flex flex-col gap-2">
-        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-spot">Mic check · {info.name}</p>
-        <ScreenHeading id="mic-check-title">Read this in your normal voice.</ScreenHeading>
-        <p className="text-muted">So every take is compared with how you normally sound.</p>
-      </div>
-
-      {notice && (
-        <p role="status" className="rounded-2xl border border-spot/40 bg-spot/10 px-4 py-3 text-sm leading-relaxed">
-          {notice}
+    <section
+      aria-labelledby="mic-check-title"
+      className="flex flex-col gap-6 pt-2 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:items-start lg:gap-16"
+    >
+      <div className="contents lg:flex lg:flex-col lg:gap-7">
+        <div className="flex flex-col gap-4">
+          <p className="kicker reveal flex items-center gap-3 text-spot" style={stagger(0)}>
+            <span aria-hidden="true" className="h-px w-8 bg-spot/60" />
+            Sound check · {info.name}
+          </p>
+          <ScreenHeading
+            id="mic-check-title"
+            className="font-display text-[2.9rem] leading-[0.98] tracking-[-0.02em] text-ink sm:text-6xl lg:text-[5.25rem]"
+          >
+            <span className="line" style={stagger(0)}>
+              <span>Read this in your</span>
+            </span>
+            <span className="line" style={stagger(1)}>
+              <span>
+                <em className="text-tungsten pr-[0.08em]">everyday</em> voice.
+              </span>
+            </span>
+          </ScreenHeading>
+          <p className="reveal text-muted lg:max-w-md lg:text-lg" style={stagger(3)}>
+            Every take is measured against how you normally sound, so no acting here.
+          </p>
+        </div>
+        <p className="reveal flex gap-2.5 text-sm leading-relaxed text-muted lg:max-w-md" style={stagger(5)}>
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            className="mt-0.5 h-4 w-4 shrink-0 text-spot"
+          >
+            <rect x="5" y="11" width="14" height="10" rx="2.5" />
+            <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+          </svg>
+          {PRIVACY_NOTE}
         </p>
-      )}
-
-      <blockquote lang={info.htmlLang} className="card px-5 py-6 text-xl font-medium leading-relaxed text-ink sm:text-2xl">
-        “{MIC_CHECK_LINES[language]}”
-      </blockquote>
-
-      <p className="text-sm leading-relaxed text-muted">
-        <span aria-hidden="true">🔒 </span>
-        {PRIVACY_NOTE}
-      </p>
-
-      {error && (
-        <ErrorBanner message={error.message}>
-          {error.resend && (
-            <BannerButton primary onClick={resend}>
-              Try again
-            </BannerButton>
-          )}
-        </ErrorBanner>
-      )}
-
-      <div>
-        <button type="button" onClick={onChangeLanguage} className={`${btnLink} -ml-2`} disabled={recording || uploading}>
-          Change language
-        </button>
+        <div className="reveal" style={stagger(6)}>
+          <button
+            type="button"
+            onClick={onChangeLanguage}
+            className={`${btnLink} -ml-2`}
+            disabled={recording || uploading}
+          >
+            Change language
+          </button>
+        </div>
       </div>
 
-      <ControlBar
-        live={recording}
-        title={title}
-        detail={detail}
-        button={
-          <RecordButton
-            mode={recording ? "stop" : busy ? "busy" : "record"}
-            label={recording ? `Stop recording, ${rec.secondsLeft} seconds left` : busy ? "Please wait" : "Record the mic-check line"}
-            onClick={recording ? rec.stop : () => void start()}
-            secondsLeft={rec.secondsLeft}
-            maxSeconds={rec.maxSeconds}
-          />
-        }
-      >
-        {recording && (
-          <p className="text-lg font-semibold tabular-nums text-ink">
-            {formatSeconds(rec.secondsLeft)} <span className="text-sm font-normal text-muted">left</span>
+      <div className="contents lg:sticky lg:top-24 lg:flex lg:flex-col lg:gap-5">
+        {notice && (
+          <p
+            role="status"
+            className="reveal rounded-2xl bg-spot/[0.08] px-4 py-3 text-sm leading-relaxed text-ink shadow-[inset_0_0_0_1px_rgb(242_178_87/0.35)]"
+          >
+            {notice}
           </p>
         )}
-        {uploading && <Spinner className="h-5 w-5 text-spot" />}
-      </ControlBar>
+
+        <figure
+          className="frame panel reveal mx-1 flex flex-col gap-4 px-6 py-7 sm:px-8 lg:mx-0 lg:gap-6 lg:px-10 lg:py-10"
+          style={stagger(4)}
+        >
+          <figcaption className="flex items-center justify-between">
+            <span className="kicker text-muted">Slate · neutral read</span>
+            <span className="kicker text-muted">{info.native}</span>
+          </figcaption>
+          <blockquote
+            lang={info.htmlLang}
+            className="font-display text-[1.95rem] leading-[1.22] text-ink sm:text-[2.35rem] lg:text-[2.9rem]"
+          >
+            “{MIC_CHECK_LINES[language]}”
+          </blockquote>
+        </figure>
+
+        {error && (
+          <ErrorBanner message={error.message}>
+            {error.resend && (
+              <BannerButton primary onClick={resend}>
+                Try again
+              </BannerButton>
+            )}
+          </ErrorBanner>
+        )}
+
+        <ControlBar
+          live={recording}
+          title={title}
+          detail={detail}
+          timecode={recording ? formatSeconds(rec.secondsLeft) : undefined}
+          strip={recording ? <LiveWave active getStream={rec.getStream} /> : undefined}
+          button={
+            <RecordButton
+              mode={recording ? "stop" : busy ? "busy" : "record"}
+              label={
+                recording
+                  ? `Stop recording, ${rec.secondsLeft} seconds left`
+                  : busy
+                    ? "Please wait"
+                    : "Record the mic-check line"
+              }
+              onClick={recording ? rec.stop : () => void start()}
+              secondsLeft={rec.secondsLeft}
+              maxSeconds={rec.maxSeconds}
+            />
+          }
+        />
+      </div>
     </section>
   );
 }
