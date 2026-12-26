@@ -369,13 +369,13 @@ def tips_messages(language: str, facts: dict) -> tuple[str, str]:
             + ". Don't copy the English field names or labels into them."
             + " Each tip must fix exactly one listed fact: an item of biggest_misses, should_pause_just_before_word"
             + " (pause before that word) or words_said_too_fast (slow down on those words)."
-            + ("" if view["flat"] or any("feeling" in m for m in view["biggest_misses"])
-               else " Nothing was measured about feelings, so don't give feeling tips."))
+            + ("" if feelings_allowed(facts) else NO_FEELINGS_NOTE))
     return TIPS_SYSTEM.format(language_name=name), json.dumps(view, ensure_ascii=False) + note
 
 
-def check_tips(raw: dict) -> dict:
-    """Validate LLM tips: non-empty praise, 1-2 non-empty tips (extra dropped). Raises ValueError if invalid."""
+def check_tips(raw: dict, facts: dict | None = None) -> dict:
+    """Validate LLM tips: non-empty praise, 1-2 non-empty tips (extra dropped). Raises ValueError if invalid.
+    With `facts`, also raises FeelingWords when a note names a feeling that wasn't measured (see feelings_allowed)."""
     if not isinstance(raw, dict):
         raise ValueError("tips must be an object")
     praise, tips = raw.get("praise"), raw.get("tips")
@@ -388,7 +388,109 @@ def check_tips(raw: dict) -> dict:
         raise ValueError("at least one tip is needed")
     if any(_has_number(t) for t in [praise, *tips]):
         raise ValueError("tips must not mention numbers")
-    return {"praise": praise.strip(), "tips": tips}
+    out = {"praise": praise.strip(), "tips": tips}
+    if facts is not None and not feelings_allowed(facts):
+        found = feeling_words([out["praise"], *tips], facts)
+        if found:
+            raise FeelingWords(found)
+    return out
+
+
+# ---------------------------------------------------------------- feeling words (E17)
+# Delivery mode measures pitch, pace, pauses, loudness and strength, never a feeling. Live (27 Dec, 6 of 6 English
+# takes) the tips LLM still explained its tips with one: "Add more pauses so the sadness isn't clear yet",
+# "Lower your pitch so the regret sounds grounded". The fact each tip fixed was right; the feeling was invented.
+# So: a firmer note, then a word check; one retry told which words to drop; then anything still naming a feeling
+# is swapped for template wording. Lists are word starts, matched at the start of a word, nukta-free for Hindi.
+
+NO_FEELINGS_NOTE = (" Nothing was measured about feelings: don't name any feeling, emotion or mood, don't say one did"
+                    " or didn't come through, and don't explain a tip with one. Say only what to do with the voice.")
+
+_FEELINGS_EN = re.compile(r"\b(?:" + "|".join([
+    r"sad(?:ness|ly|der|dest)?", r"sorrow\w*", r"grie(?:f|v\w*)", r"ang(?:er\w*|ry|rier|rily)", r"rag(?:e|es|ing)",
+    r"enrag\w*", r"fury", r"furious\w*", r"happ(?:y|ier|iest|iness|ily)", r"unhapp\w*", r"joy\w*", r"glee\w*",
+    r"delight\w*", r"elat\w*", r"ecsta\w*", r"euphori\w*", r"cheer\w*", r"fear\w*", r"afraid", r"scar(?:ed|y)",
+    r"terr(?:or|ified|ify\w*)", r"dread\w*", r"panic\w*", r"anxi\w*", r"nervous\w*", r"worr(?:y|ied|ies|ying)",
+    r"relie(?:f|ved?)", r"regret\w*", r"bitter\w*", r"despair\w*", r"desperat\w*", r"hope(?:s|d|ful\w*|less\w*)?",
+    r"lov(?:e|es|ed|ing)", r"hat(?:e|es|ed|red)", r"excit\w*", r"pride", r"proud\w*", r"sham(?:e|ed|eful)",
+    r"asham\w*", r"guilt\w*", r"longing", r"yearn\w*", r"emotion\w*", r"feelings?", r"moods?", r"melanchol\w*",
+    r"gloom\w*", r"miser(?:y|able)", r"frustrat\w*", r"irritat\w*", r"annoy\w*", r"upset", r"hurt\w*",
+    r"pain(?:ful|ed)?", r"contempt\w*", r"disgust\w*", r"resent\w*", r"jealous\w*", r"envy", r"envious",
+    r"nostalg\w*", r"wistful\w*", r"lonel\w*", r"heart(?:break\w*|broken|ache)", r"tender(?:ness|ly)?",
+    r"vulnerab\w*", r"menac\w*", r"defeat\w*", r"resign(?:ed|ation)", r"triumph\w*", r"smug\w*", r"arrogan\w*",
+    r"defian\w*", r"shock(?:ed)?", r"heavy-hearted",
+]) + r")\b", re.I)
+
+_FEELINGS_INDIC = (
+    # Tamil
+    "உணர்வ", "உணர்ச்சி", "சோக", "கோப", "ஆத்திர", "மகிழ்ச்சி", "சந்தோஷ", "ஆனந்த", "பயம்", "பயத்", "பயந்", "பீதி",
+    "நிம்மதி", "வருத்த", "துக்க", "துயர", "ஏமாற்ற", "கவலை", "வெறுப்ப", "வேதனை", "விரக்தி", "தோல்வி", "பெருமித",
+    "அவமான", "குற்றவுணர்", "ஏக்க", "பதற்ற", "கலக்க",
+    # Hindi (nukta removed: ख़ुशी -> खुशी)
+    "भाव", "जज्ब", "एहसास", "अहसास", "दुख", "दुःख", "उदास", "गुस्स", "क्रोध", "खुश", "डर", "भय", "राहत", "पछता",
+    "अफसोस", "निराश", "नफरत", "घबरा", "बेचैन", "गर्व", "शर्म", "मायूस", "हताश", "आनंद", "उत्साह", "दर्द", "चिंता",
+    "पीडा", "गम", "इमोशन", "फीलिंग",
+)
+
+_QUOTED = re.compile(r"[\"“‘«][^\"”’»]*[\"”’»]|(?<!\w)'[^']*'(?!\w)")
+_SPLIT = re.compile(r"[\s.,;:!?।॥\"'“”‘’«»()\[\]\-—–…]+")
+
+
+def _nukta_free(text: str) -> str:
+    """Hindi nukta dropped (ग़ुस्सा -> गुस्सा), then recomposed: NFD alone would split Tamil vowel signs (ோ -> ெ + ா)."""
+    return unicodedata.normalize("NFC", unicodedata.normalize("NFD", text).replace("\u093c", ""))
+
+
+_FEELINGS_INDIC = tuple(_nukta_free(w) for w in _FEELINGS_INDIC)
+
+
+def feelings_allowed(facts: dict) -> bool:
+    """Feeling talk is earned only when a feeling was measured: a flat read, or the emotion bar is the best or a miss."""
+    return bool(facts.get("flat")) or any((m or {}).get("bar") == "emotion"
+                                          for m in [facts.get("best_bar"), *(facts.get("misses") or [])])
+
+
+def feeling_words(texts: list[str], facts: dict | None = None) -> list[str]:
+    """Feeling words named in `texts`, in order, without repeats. Quoted text and the transcript words the tips are
+    about (missed_word, rushed_words) are skipped, so "Don't rush 'hate'" is fine."""
+    facts = facts or {}
+    skip = {_nukta_free(w).lower() for w in [facts.get("missed_word"), *(facts.get("rushed_words") or [])] if w}
+    found: list[str] = []
+    for text in texts:
+        text = _nukta_free(_QUOTED.sub(" ", text or ""))
+        for token in _SPLIT.split(text):
+            low = token.lower()
+            if not low or low in skip:
+                continue
+            m = _FEELINGS_EN.fullmatch(low) or next((s for s in _FEELINGS_INDIC if low.startswith(s)), None)
+            if m and token not in found:
+                found.append(token)
+    return found
+
+
+class FeelingWords(ValueError):
+    """Tips named a feeling that wasn't measured. `words` lists them, for the retry note."""
+    def __init__(self, words: list[str]):
+        super().__init__("tips name a feeling that wasn't measured")
+        self.words = words
+
+
+def feelings_retry_note(words: list[str]) -> str:
+    """Appended to the tips user message for the one retry."""
+    return (f"\nYour last answer named a feeling ({', '.join(words)}). Nothing was measured about feelings."
+            " Write the praise and tips again with no feeling, emotion or mood in them.")
+
+
+def clean_tips(raw: dict, facts: dict, language: str) -> dict:
+    """Last resort after the retry: keep what doesn't name a feeling, swap the rest for template wording.
+    Raises ValueError for malformed tips (the caller then uses template_tips)."""
+    out = check_tips(raw)
+    if feelings_allowed(facts):
+        return out
+    fallback = template_tips(facts, language)
+    praise = fallback["praise"] if feeling_words([out["praise"]], facts) else out["praise"]
+    tips = [t for t in out["tips"] if not feeling_words([t], facts)]
+    return {"praise": praise, "tips": tips or fallback["tips"]}
 
 
 # Fallback tips, one set per language. "<bar>/<side>": the value was measured below (too_low) or above

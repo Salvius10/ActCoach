@@ -132,12 +132,28 @@ Every error we hit while building: what happened, what caused it, how we fixed i
   "Add a pause right before empire." / "Slow down on but and would." Tamil the same.
 - **Status:** fixed.
 
-### E17 (seen again). Feeling words still show up in Delivery-mode tips
-- **When:** 27 Dec, redesign walk-through, 2 of 2 takes on a "dying villain" scene.
-- **Symptom:** "Add more pauses so the sadness isn't clear yet." / "Lower your pitch before final so the relief comes
-  through." The fact each tip fixes is right (pauses too few, pitch too high); the feeling clause is invented.
-- **Status:** **open.** Not fixed in this round (design work only). Next step: strip or reject tips that name a feeling
-  when no feeling was measured (a word check in `prompts.check_tips`, falling back to `template_tips`).
+### E17 (seen again). Feeling words still showed up in Delivery-mode tips
+- **When:** 27 Dec, redesign walk-through, then measured live on the same facts.
+- **Symptom:** "Add more pauses so the sadness isn't clear yet." / "Lower your pitch so the defeat comes through
+  clearly." / "Commit fully to the feeling". The fact each tip fixed was right; the feeling was invented.
+  English: **6 of 6** takes had one. Tamil and Hindi: 0 of 8.
+- **Cause:** the setup and style name are full of feeling words ("You feel defeated and a little relieved",
+  "Masquerade Regret"), and the model uses them to explain its tips. "Don't give feeling tips" didn't stop
+  "…so the regret sounds grounded".
+- **Fix:**
+  1. Firmer note (`NO_FEELINGS_NOTE`): name no feeling, emotion or mood, and don't explain a tip with one.
+     Alone this halved it: **4 of 8**.
+  2. `prompts.feeling_words`: English, Tamil and Hindi word starts. Quoted words and the transcript words a tip is
+     about (missed_word, rushed_words) are skipped. Checked by `check_tips(raw, facts)` only when no feeling was
+     measured (`feelings_allowed`: a flat read, or the emotion bar is the best bar or a miss).
+  3. `rounds._tips`: one retry told which words to drop, then `clean_tips` swaps any note that still names a
+     feeling for template wording.
+  Bug on the way: NFD normalising (to drop the Hindi nukta) split Tamil vowel signs, so "சோகம்" wasn't found; it
+  now recomposes to NFC.
+- **Re-test (live):** full pipeline, English **0 of 8**, Tamil 0 of 4, Hindi 0 of 4. Tips stay specific
+  ("Pause just before final.", "Lower your pitch to stay grounded."), 0.2–0.7 s. Tests: **174 passed** (20 new;
+  the API test's fake reply "Your anger came through clearly." became neutral, since the app now rejects it).
+- **Status:** fixed.
 
 ### E18. Spotlight beam and haze invisible after the redesign
 - **When:** 27 Dec, first look at the new design.

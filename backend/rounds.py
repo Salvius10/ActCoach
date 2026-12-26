@@ -123,9 +123,17 @@ def make_scene(language: str, mood: str | None = None) -> dict:
 
 
 def _tips(language: str, facts: dict) -> dict:
+    """LLM wording for the measured facts. A note that names an unmeasured feeling gets one retry, told which words
+    to drop; after that, those notes are swapped for templates (E17). Any other failure: templates."""
     try:
         system, user = prompts.tips_messages(language, facts)
-        return prompts.check_tips(sarvam_api.ask(system, user, "tips", sarvam_api.TIPS, False))
+        raw = sarvam_api.ask(system, user, "tips", sarvam_api.TIPS, False)
+        try:
+            return prompts.check_tips(raw, facts)
+        except prompts.FeelingWords as e:
+            log.info("tips named %d feeling word(s), asking again", len(e.words))
+            raw = sarvam_api.ask(system, user + prompts.feelings_retry_note(e.words), "tips", sarvam_api.TIPS, False)
+            return prompts.clean_tips(raw, facts, language)
     except Exception as e:
         log.warning("tips failed, using templates: %s", type(e).__name__)
         return prompts.template_tips(facts, language)

@@ -6,7 +6,8 @@ import engine, main, prompts, rounds, sarvam_api
 from conftest import DIALOGUE, SCENE, synth, word_times
 
 MIC_LINE = prompts.MIC_CHECK_LINES["en-IN"]
-TIPS = {"praise": "Your anger came through clearly.", "tips": ["Pause before 'never' and let it land."]}
+# No feeling words: with no emotion model nothing measures a feeling, so the app would reject them (E17).
+TIPS = {"praise": "Your pauses gave the line real weight.", "tips": ["Pause before 'never' and let it land."]}
 PUBLIC = {"scene_id", "language", "title", "setup", "character", "partner_line", "dialogue"}
 
 
@@ -258,6 +259,25 @@ def test_take_fallbacks(client, stt, llm, baseline, scene_id, tmp_path, monkeypa
     assert r.status_code == 200, r.text
     body = r.json()
     assert body["better_take"] is None and body["praise"] and 1 <= len(body["tips"]) <= 2   # template tips
+
+
+def test_take_tips_naming_a_feeling_are_retried(client, stt, llm, baseline, scene_id, tmp_path):
+    """E17: Delivery mode measures no feeling, so a note naming one gets one retry."""
+    stt.words = word_times(DIALOGUE)
+    llm.replies = [{"praise": "Good pace.", "tips": ["Add more pauses so the sadness isn't clear yet."]}, copy.deepcopy(TIPS)]
+    body = post_take(client, tmp_path, scene_id, baseline).json()
+    assert llm.calls == ["tips", "tips"] and body["praise"] == TIPS["praise"] and body["tips"] == TIPS["tips"]
+
+
+def test_take_tips_still_naming_a_feeling_are_swapped(client, stt, llm, baseline, scene_id, tmp_path):
+    """After the retry, notes that still name a feeling are replaced by template wording; clean ones stay."""
+    stt.words = word_times(DIALOGUE)
+    tainted = {"praise": "Your regret came through.", "tips": ["Lower your pitch so the defeat lands.", "Pause before 'never'."]}
+    llm.replies = [copy.deepcopy(tainted), copy.deepcopy(tainted)]
+    body = post_take(client, tmp_path, scene_id, baseline).json()
+    assert llm.calls == ["tips", "tips"] and body["tips"] == ["Pause before 'never'."]
+    assert body["praise"] in prompts.TEMPLATE_PRAISE["en-IN"].values()
+    assert prompts.feeling_words([body["praise"], *body["tips"]]) == []
 
 
 def test_take_maps_pause_word(client, stt, llm, baseline, scene_id, tmp_path, monkeypatch):

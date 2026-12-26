@@ -150,3 +150,11 @@ Cinematic look, same behaviour: the state machine, API calls, error paths and st
   (mic check → "dying villain" scene → cue → take → Delivery score 73 → Take 02 → 71 with "−2 since take 01" and per-bar
   changes), A/B players (one at a time, 3.1 s / 3.7 s), landing at 390 px in a phone-sized frame. No console errors.
   Bugs found and fixed on the way: E18–E21. Not yet seen on a real phone.
+
+### Tips no longer invent feelings (27 Dec, lead) — E17
+- Delivery mode measures no feeling, so the director's notes may not name one. Firmer prompt note → word check
+  (English, Tamil, Hindi) → one retry → anything still naming a feeling becomes template wording.
+- Live, same facts as the bad take: English feeling notes **6/6 → 0/8**; Tamil 0/4, Hindi 0/4; 0.2–0.7 s.
+- Feeling talk still allowed where measured: a flat read ("Commit to the feeling") and, once `emotion.json` is in,
+  when the emotion bar is the best bar or a miss.
+- Backend tests: **174 passed**.

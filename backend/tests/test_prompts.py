@@ -343,6 +343,75 @@ def test_check_tips_rejects(raw):
         prompts.check_tips(raw)
 
 
+# ---------------------------------------------------------------- feeling words (E17)
+
+DELIVERY = {"flat": False, "best_bar": {"bar": "pace", "side": "ok"}, "misses": [{"bar": "pitch", "side": "too_high"}],
+            "missed_word": "final", "rushed_words": ["hate"]}
+
+
+@pytest.mark.parametrize("text, found", [
+    # Live replies, 27 Dec: the fact is right, the feeling is invented.
+    ("Add more pauses so the sadness isn't clear yet.", ["sadness"]),
+    ("Lower your pitch so the defeat comes through clearly.", ["defeat"]),
+    ("Commit fully to the feeling next time.", ["feeling"]),
+    ("Drop your pitch before final to ground the regret.", ["regret"]),
+    ("उदासी और ग़ुस्सा दिखाइए।", ["उदासी", "गुस्सा"]),            # nukta-free match
+    ("உங்கள் சோகம் இன்னும் தெளிவாக வரவில்லை.", ["சோகம்"]),          # Tamil vowel sign survives normalising
+    ("கோபத்தைக் காட்டுங்கள்.", ["கோபத்தைக்"]),                      # word start, any suffix
+    # Clean: delivery words, quoted and fact words, look-alikes.
+    ("Drop your voice lower and pause just before final.", []),
+    ("Speak with more force and intensity.", []),
+    ("Lovely pacing, it felt natural. Let it happen.", []),
+    ("Don't rush 'hate'. Don't rush hate either.", []),            # quoted / a rushed word from the transcript
+    ("प्रभाव के लिए 'आख़िरी' से पहले रुकें।", []),                    # प्रभाव contains भाव, but not at the start
+    ("அடுத்த முறை குரலைத் தாழ்த்திப் பேசுங்கள்.", []),
+])
+def test_feeling_words(text, found):
+    assert prompts.feeling_words([text], DELIVERY) == found
+
+
+def test_feeling_words_never_in_templates_that_measure_no_feeling():
+    for lang in prompts.LANGUAGE_NAMES:
+        texts = [v for k, v in prompts.TEMPLATE_TIPS[lang].items() if k not in ("flat", "emotion/too_low")]
+        texts += [v for k, v in prompts.TEMPLATE_PRAISE[lang].items() if k != "emotion"]
+        assert [(t, prompts.feeling_words([t])) for t in texts if prompts.feeling_words([t])] == []
+
+
+def test_feelings_allowed_only_when_measured():
+    assert not prompts.feelings_allowed(DELIVERY) and not prompts.feelings_allowed({})
+    assert prompts.feelings_allowed({**DELIVERY, "flat": True})
+    assert prompts.feelings_allowed({**DELIVERY, "misses": [{"bar": "emotion", "side": "too_low"}]})
+    assert prompts.feelings_allowed({**DELIVERY, "best_bar": {"bar": "emotion", "side": "ok"}})
+
+
+def test_check_tips_rejects_feelings_only_when_not_measured():
+    raw = {"praise": "Good pace.", "tips": ["Add pauses so the sadness lands."]}
+    assert prompts.check_tips(raw) == raw                                      # no facts: no feeling check
+    with pytest.raises(prompts.FeelingWords) as e:
+        prompts.check_tips(raw, DELIVERY)
+    assert e.value.words == ["sadness"] and isinstance(e.value, ValueError)
+    assert prompts.check_tips(raw, {**DELIVERY, "flat": True}) == raw
+    assert "sadness" in prompts.feelings_retry_note(e.value.words)
+
+
+def test_tips_messages_feeling_note():
+    assert prompts.NO_FEELINGS_NOTE in prompts.tips_messages("en-IN", DELIVERY)[1]
+    assert prompts.NO_FEELINGS_NOTE not in prompts.tips_messages("en-IN", {**DELIVERY, "flat": True})[1]
+
+
+def test_clean_tips():
+    t, p = prompts.TEMPLATE_TIPS["en-IN"], prompts.TEMPLATE_PRAISE["en-IN"]
+    out = prompts.clean_tips({"praise": "Your regret showed.", "tips": ["Lower it so the defeat lands.", "Pause before final."]},
+                             DELIVERY, "en-IN")
+    assert out == {"praise": p["pace"], "tips": ["Pause before final."]}
+    out = prompts.clean_tips({"praise": "Good pace.", "tips": ["Show the grief.", "More sorrow."]}, DELIVERY, "en-IN")
+    assert out == {"praise": "Good pace.", "tips": [t["pitch/too_high"], t["rushed"].replace("{word}", "hate")]}
+    flat = {**DELIVERY, "flat": True}
+    assert prompts.clean_tips({"praise": "Good.", "tips": ["Show the grief."]}, flat, "en-IN")["tips"] == ["Show the grief."]
+    with pytest.raises(ValueError):
+        prompts.clean_tips({"praise": "", "tips": []}, DELIVERY, "en-IN")
+
+
 # ---------------------------------------------------------------- template_tips
 
 def test_templates_complete_and_clean():
