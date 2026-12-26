@@ -1,0 +1,12 @@
+# Never bake secrets, local envs, caches or recordings into the image (** = any folder depth)
+.venv
+.env
+.env.*
+**/__pycache__
+**/*.pyc
+.pytest_cache
+**/*.wav
+**/*.webm
+**/*.m4a
+**/*.mp3
+**/*.ogg

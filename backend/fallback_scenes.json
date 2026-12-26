@@ -1,0 +1,131 @@
+{
+  "en-IN": [
+    {
+      "title": "The Villain's Last Words",
+      "setup": "You are a ruthless crime boss lying wounded on the floor of your burning warehouse. The young hero has finally beaten you. You feel rage, pride and regret.",
+      "character": "The dying crime boss",
+      "partner_line": "It's over. Nobody is coming to save you now.",
+      "dialogue": "So this is how it ends. You won, little hero. But remember my face every time you close your eyes.",
+      "styles": [
+        {"name": "defiant rage", "pitch": "higher", "pace": "normal", "pauses": "some", "loudness": "louder", "strength": "high",
+         "pause_before_word": 10, "emotions": {"angry": 0.7, "happy": 0.0, "sad": 0.3, "fear": 0.0}},
+        {"name": "quiet regret", "pitch": "lower", "pace": "slower", "pauses": "many", "loudness": "softer", "strength": "low",
+         "pause_before_word": 11, "emotions": {"angry": 0.0, "happy": 0.0, "sad": 0.8, "fear": 0.2}},
+        {"name": "mocking triumph", "pitch": "higher", "pace": "normal", "pauses": "some", "loudness": "normal", "strength": "medium",
+         "pause_before_word": 8, "emotions": {"angry": 0.4, "happy": 0.6, "sad": 0.0, "fear": 0.0}}
+      ]
+    },
+    {
+      "title": "The Friend Who Sold You Out",
+      "setup": "You run a small printing press with your oldest friend. He secretly made a deal with your biggest rival and has just confessed. You feel hurt and furious.",
+      "character": "The betrayed partner",
+      "partner_line": "I had no choice. They would have ruined both of us.",
+      "dialogue": "I covered for you when nobody else would. I trusted you with everything. And you sold me for a seat at their table.",
+      "styles": [
+        {"name": "bitter rage", "pitch": "higher", "pace": "faster", "pauses": "few", "loudness": "louder", "strength": "high",
+         "pause_before_word": 13, "emotions": {"angry": 0.8, "happy": 0.0, "sad": 0.2, "fear": 0.0}},
+        {"name": "quiet heartbreak", "pitch": "lower", "pace": "slower", "pauses": "many", "loudness": "softer", "strength": "low",
+         "pause_before_word": 15, "emotions": {"angry": 0.1, "happy": 0.0, "sad": 0.9, "fear": 0.0}}
+      ]
+    },
+    {
+      "title": "The Winning Ticket",
+      "setup": "You are a bus conductor. Your lottery ticket has just won the top prize, and you feel dizzy with joy and fear.",
+      "character": "The lucky bus conductor",
+      "partner_line": "Why are you staring at your phone like that? What happened?",
+      "dialogue": "Look at this ticket. Look at it properly. Tell me I am not dreaming, because if this is real, nothing will ever be the same.",
+      "styles": [
+        {"name": "wild joy", "pitch": "higher", "pace": "faster", "pauses": "few", "loudness": "louder", "strength": "high",
+         "pause_before_word": -1, "emotions": {"angry": 0.0, "happy": 0.9, "sad": 0.0, "fear": 0.1}},
+        {"name": "stunned disbelief", "pitch": "normal", "pace": "slower", "pauses": "many", "loudness": "softer", "strength": "low",
+         "pause_before_word": 19, "emotions": {"angry": 0.0, "happy": 0.4, "sad": 0.0, "fear": 0.6}}
+      ]
+    }
+  ],
+  "ta-IN": [
+    {
+      "title": "வில்லனின் கடைசி வார்த்தைகள்",
+      "setup": "நீங்கள் ஒரு கொடூரமான கடத்தல் கும்பலின் தலைவர். எரியும் கிடங்கில் காயத்துடன் கிடக்கிறீர்கள். இளம் நாயகன் உங்களை வீழ்த்திவிட்டான். மனதில் கோபம், பெருமை, வருத்தம் எல்லாம் கலந்திருக்கிறது.",
+      "character": "சாகக் கிடக்கும் கும்பல் தலைவர்",
+      "partner_line": "எல்லாம் முடிஞ்சது. இனி உன்னைக் காப்பாத்த யாரும் வர மாட்டாங்க.",
+      "dialogue": "அப்போ இப்படித்தான் எல்லாம் முடியுது. நீ ஜெயிச்சுட்ட, குட்டி ஹீரோ. ஆனா நீ கண்ணை மூடும்போதெல்லாம் என் முகம்தான் உனக்கு ஞாபகம் வரும்.",
+      "styles": [
+        {"name": "defiant rage", "pitch": "higher", "pace": "normal", "pauses": "some", "loudness": "louder", "strength": "high",
+         "pause_before_word": 8, "emotions": {"angry": 0.7, "happy": 0.0, "sad": 0.3, "fear": 0.0}},
+        {"name": "quiet regret", "pitch": "lower", "pace": "slower", "pauses": "many", "loudness": "softer", "strength": "low",
+         "pause_before_word": 12, "emotions": {"angry": 0.0, "happy": 0.0, "sad": 0.8, "fear": 0.2}},
+        {"name": "mocking triumph", "pitch": "higher", "pace": "normal", "pauses": "some", "loudness": "normal", "strength": "medium",
+         "pause_before_word": 6, "emotions": {"angry": 0.4, "happy": 0.6, "sad": 0.0, "fear": 0.0}}
+      ]
+    },
+    {
+      "title": "நம்பிக்கை துரோகம்",
+      "setup": "நீங்களும் உங்கள் நெருங்கிய நண்பனும் சேர்ந்து ஒரு சிறிய அச்சகம் நடத்துகிறீர்கள். அவன் ரகசியமாக உங்கள் போட்டியாளருடன் ஒப்பந்தம் போட்டதை இப்போதுதான் ஒப்புக்கொண்டான். மனம் வலிக்கிறது, கோபம் கொதிக்கிறது.",
+      "character": "ஏமாற்றப்பட்ட நண்பன்",
+      "partner_line": "எனக்கு வேற வழி இல்லடா. இல்லன்னா அவங்க நம்ம ரெண்டு பேரையும் அழிச்சிருப்பாங்க.",
+      "dialogue": "யாருமே உன் பக்கம் நிக்காதப்போ நான் நின்னேன். உன்னைக் கண்ணை மூடிக்கிட்டு நம்பினேன். நீ என்னடான்னா கொஞ்சம் பணத்துக்காக என்னையே வித்துட்டியே.",
+      "styles": [
+        {"name": "bitter rage", "pitch": "higher", "pace": "faster", "pauses": "few", "loudness": "louder", "strength": "high",
+         "pause_before_word": 10, "emotions": {"angry": 0.8, "happy": 0.0, "sad": 0.2, "fear": 0.0}},
+        {"name": "quiet heartbreak", "pitch": "lower", "pace": "slower", "pauses": "many", "loudness": "softer", "strength": "low",
+         "pause_before_word": 12, "emotions": {"angry": 0.1, "happy": 0.0, "sad": 0.9, "fear": 0.0}}
+      ]
+    },
+    {
+      "title": "கனவு நனவானது",
+      "setup": "நீங்கள் ஒரு ஆட்டோ ஓட்டுநர். கஷ்டப்பட்டுப் படிக்க வைத்த உங்கள் மகன் இன்று மருத்துவராகப் பட்டம் பெற்றான். பெருமையும் கண்ணீரும் ஒன்றாக வருகிறது.",
+      "character": "பெருமைமிக்க அப்பா",
+      "partner_line": "அப்பா, இந்தப் பட்டம் உங்களுக்குத்தான். நீங்க இல்லாம நான் இல்லை.",
+      "dialogue": "எத்தனை ராத்திரி தூங்காம இந்த நாளுக்காகக் காத்திருந்தேன் தெரியுமா? இன்னைக்கு எல்லாரும் உன்னை டாக்டர்னு கூப்பிடறாங்க. உங்க அம்மா இதைப் பார்த்திருக்கணும்.",
+      "styles": [
+        {"name": "tearful pride", "pitch": "normal", "pace": "slower", "pauses": "many", "loudness": "softer", "strength": "low",
+         "pause_before_word": 12, "emotions": {"angry": 0.0, "happy": 0.5, "sad": 0.5, "fear": 0.0}},
+        {"name": "joyful celebration", "pitch": "higher", "pace": "faster", "pauses": "few", "loudness": "louder", "strength": "medium",
+         "pause_before_word": 10, "emotions": {"angry": 0.0, "happy": 1.0, "sad": 0.0, "fear": 0.0}}
+      ]
+    }
+  ],
+  "hi-IN": [
+    {
+      "title": "खलनायक के आख़िरी शब्द",
+      "setup": "आप एक बेरहम तस्कर गिरोह के सरगना हैं। जलते गोदाम में घायल पड़े हैं। नौजवान हीरो ने आपको हरा दिया है। मन में गुस्सा, घमंड और पछतावा है।",
+      "character": "मरता हुआ सरगना",
+      "partner_line": "खेल ख़त्म। अब तुम्हें बचाने कोई नहीं आएगा।",
+      "dialogue": "तो ऐसे ख़त्म होना था सब। तुम जीत गए, छोटे हीरो। लेकिन जब भी आँखें बंद करोगे, मेरा चेहरा तुम्हें याद आएगा।",
+      "styles": [
+        {"name": "defiant rage", "pitch": "higher", "pace": "normal", "pauses": "some", "loudness": "louder", "strength": "high",
+         "pause_before_word": 11, "emotions": {"angry": 0.7, "happy": 0.0, "sad": 0.3, "fear": 0.0}},
+        {"name": "quiet regret", "pitch": "lower", "pace": "slower", "pauses": "many", "loudness": "softer", "strength": "low",
+         "pause_before_word": 17, "emotions": {"angry": 0.0, "happy": 0.0, "sad": 0.8, "fear": 0.2}},
+        {"name": "mocking triumph", "pitch": "higher", "pace": "normal", "pauses": "some", "loudness": "normal", "strength": "medium",
+         "pause_before_word": 9, "emotions": {"angry": 0.4, "happy": 0.6, "sad": 0.0, "fear": 0.0}}
+      ]
+    },
+    {
+      "title": "आख़िरी सीटी",
+      "setup": "आपका सबसे अच्छा दोस्त हमेशा के लिए दूसरे शहर जा रहा है। ट्रेन चलने वाली है। आप उसे हँसकर विदा करना चाहते हैं, पर दिल भारी है।",
+      "character": "पीछे रह जाने वाला दोस्त",
+      "partner_line": "चल यार, ट्रेन चल पड़ी। अपना ख़याल रखना।",
+      "dialogue": "जा, पहुँचकर फ़ोन करना। और सुन, वहाँ जाकर बदल मत जाना। यहाँ कोई है जो हर शाम तेरा इंतज़ार करेगा।",
+      "styles": [
+        {"name": "cheerful send-off", "pitch": "higher", "pace": "normal", "pauses": "few", "loudness": "louder", "strength": "medium",
+         "pause_before_word": -1, "emotions": {"angry": 0.0, "happy": 0.8, "sad": 0.2, "fear": 0.0}},
+        {"name": "holding back tears", "pitch": "normal", "pace": "slower", "pauses": "many", "loudness": "softer", "strength": "low",
+         "pause_before_word": 11, "emotions": {"angry": 0.0, "happy": 0.2, "sad": 0.8, "fear": 0.0}}
+      ]
+    },
+    {
+      "title": "फ़ाइनल से पहले",
+      "setup": "आप एक छोटे शहर की क्रिकेट टीम के कप्तान हैं। कल फ़ाइनल है और पिछला मैच बुरी तरह हारे थे। डर है, पर हौसला भी।",
+      "character": "टीम का कप्तान",
+      "partner_line": "कप्तान, सच बताओ, क्या हम कल जीत सकते हैं?",
+      "dialogue": "सबने कहा था हम यहाँ तक कभी नहीं पहुँचेंगे। पर हम पहुँचे। कल हम मैदान में उतरेंगे, डर लगता है तो लगने दो।",
+      "styles": [
+        {"name": "fiery resolve", "pitch": "higher", "pace": "normal", "pauses": "some", "loudness": "louder", "strength": "high",
+         "pause_before_word": 9, "emotions": {"angry": 0.6, "happy": 0.4, "sad": 0.0, "fear": 0.0}},
+        {"name": "nervous courage", "pitch": "normal", "pace": "slower", "pauses": "many", "loudness": "softer", "strength": "low",
+         "pause_before_word": 17, "emotions": {"angry": 0.0, "happy": 0.3, "sad": 0.0, "fear": 0.7}}
+      ]
+    }
+  ]
+}

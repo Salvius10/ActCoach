@@ -1,0 +1,5 @@
+-r requirements-train.txt
+pytest
+httpx
+# Local Windows dev only: bundles an ffmpeg binary when ffmpeg isn't on PATH. Docker installs real ffmpeg.
+imageio-ffmpeg

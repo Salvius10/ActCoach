@@ -1,0 +1,34 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Voice data: never commit recordings
+data/
+*.wav
+*.webm
+*.m4a
+*.mp3
+*.ogg
+
+# Emotion model is produced by training on teammates' voices; commit only with everyone's OK
+backend/model/emotion.json
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+frontend/next-env.d.ts
+*.tsbuildinfo
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

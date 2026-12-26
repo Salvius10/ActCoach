@@ -1,0 +1,8 @@
+fastapi
+uvicorn[standard]
+python-multipart
+sarvamai==0.1.52
+opensmile==2.6.0
+praat-parselmouth==0.4.7
+numpy==2.5.3
+soundfile==0.14.0

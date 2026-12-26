@@ -1,0 +1,107 @@
+@import "tailwindcss";
+
+/* Stage palette: near-black with a warm tint, a spotlight amber accent and a curtain red. */
+@theme {
+  --color-stage-950: #0b0809;
+  --color-stage-900: #141011;
+  --color-stage-800: #1d1719;
+  --color-stage-700: #2a2124;
+  --color-stage-600: #3f3236;
+  --color-ink: #f7efe5;
+  --color-muted: #c9bcb0;
+  --color-spot: #f4b54a;
+  --color-spot-strong: #ffcb6b;
+  --color-curtain: #b3293f;
+  --color-good: #74d9a6;
+  --color-warn: #f5a65b;
+  --color-bad: #ff8f85;
+
+  --animate-pulse-ring: pulse-ring 1.6s ease-out infinite;
+  --animate-spin-slow: spin 1.1s linear infinite;
+  --animate-rise: rise 0.35s ease-out both;
+
+  @keyframes pulse-ring {
+    0% { transform: scale(1); opacity: 0.55; }
+    100% { transform: scale(1.45); opacity: 0; }
+  }
+  @keyframes rise {
+    from { transform: translateY(6px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+}
+
+/* Font variables come from next/font on <html>. Latin first, then Tamil and Devanagari for their glyphs. */
+@theme inline {
+  --font-sans: var(--font-noto-sans), var(--font-noto-tamil), var(--font-noto-devanagari), ui-sans-serif, system-ui,
+    sans-serif;
+  --font-display: var(--font-fraunces), var(--font-noto-tamil), var(--font-noto-devanagari), Georgia, serif;
+}
+
+@utility card {
+  border-radius: 1.5rem;
+  border: 1px solid rgb(255 255 255 / 0.08);
+  background-color: color-mix(in srgb, var(--color-stage-900) 88%, transparent);
+  box-shadow: 0 20px 50px -30px rgb(0 0 0 / 0.9);
+}
+
+:root {
+  color-scheme: dark;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  background-color: var(--color-stage-950);
+  color: var(--color-ink);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* A warm spotlight from above and a hint of curtain at the edges, fixed behind the page (works on iOS too). */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(ellipse 90% 55% at 50% -8%, rgb(244 181 74 / 0.2), transparent 70%),
+    linear-gradient(90deg, rgb(120 20 36 / 0.28), transparent 10%, transparent 90%, rgb(120 20 36 / 0.28));
+}
+
+/* Indian scripts need a little more line height for vowel signs above and below. */
+:lang(ta),
+:lang(hi) {
+  line-height: 1.75;
+}
+
+/* Clear, high-contrast focus for keyboard users. */
+:focus-visible {
+  outline: 3px solid var(--color-spot-strong);
+  outline-offset: 3px;
+}
+
+/* Headings get focus programmatically when a screen changes; no ring for those. */
+[tabindex="-1"]:focus {
+  outline: none;
+}
+
+audio {
+  width: 100%;
+  min-height: 44px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
