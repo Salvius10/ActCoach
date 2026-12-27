@@ -183,3 +183,8 @@ and the server's way (Saaras word times) give the same 71 model inputs, median d
 (Kaggle, ~315 MB) downloads without an account; Tamil EmoTa is gated on Hugging Face (accept its terms, `hf auth
 login`) and is non-commercial with no redistribution. Next idea from the PR: compare each take with the speaker's own
 neutral read. Our mic check is that read, but the saved baseline keeps 6 features, not the 71 the model uses.
+
+**Decisions (27 Dec):** keep the "On Set" frontend (the PR's redesign stays out); don't download or train yet; the
+emotion model stays off until one reaches 45% on unseen speakers. First thing to try once data is in: compare each
+take with the speaker's own mic-check read (the saved baseline must then keep all 71 model features). The
+integration branch is not merged into `main` yet.
