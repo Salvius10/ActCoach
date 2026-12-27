@@ -1,17 +1,18 @@
 # Emotion model pipeline
 
-Prepares Hindi and Tamil emotional speech for the app's five emotions: angry, happy, sad, fear, neutral.
+Trains and evaluates a Hindi and Tamil speech emotion model for the app's five emotions: angry, happy, sad, fear, neutral.
 
 | Folder | Responsibility |
 |---|---|
 | `download/` | Fetch each dataset at a pinned version, check it and record its provenance |
 | `preprocess/` | Convert to 16 kHz mono, trim silence, exclude unusable clips, write the manifest |
 | `preprocess/clip_readers/` | Read speaker, emotion and recording details, one reader per dataset |
-| `shared/` | Dataset catalogue, data models, paths and checksums used by every step |
+| `features/` | Measure 88 openSMILE voice features (eGeMAPSv02) for every training clip |
+| `train/` | Choose the fit strength, train logistic regression and export it as JSON |
+| `evaluate/` | Score the model on speakers it never heard |
+| `shared/` | Dataset catalogue, data models, paths, checksums and metrics used by several steps |
 | `tests/` | Tests, in the same folders as the code |
 | `data/` | Audio and generated tables, ignored by git |
-
-Feature extraction, training and evaluation will be added as `features/`, `train/` and `evaluate/`.
 
 ## Setup and use
 
@@ -23,6 +24,9 @@ python -m venv .venv
 pip install -r requirements-dev.txt
 python -m download.run_download
 python -m preprocess.run_preprocess
+python -m features.run_features
+python -m evaluate.run_evaluation
+python -m train.run_training
 pytest
 ```
 
@@ -45,3 +49,22 @@ Never commit or share anything in `data/`. The Bhardwaj archive also holds speak
 - `data/processed/<dataset>/<emotion>/<speaker>_<recording>.wav`: prepared clips
 - `data/processed/manifest.csv`: every prepared clip, with checksums and its source file
 - `data/processed/excluded.csv`: every excluded clip, with the reason
+- `data/features/acoustic_features.csv`: voice features of every training clip
+- `data/evaluation/report.json` and `predictions.csv`: scores and every held-out prediction
+- `data/model/emotion.json`: trained model, in the format described in `backend/model/README.md`
+
+## Evaluation
+
+Each of the 30 training speakers is held out in turn. The model and its fit strength are chosen using only the other speakers.
+A second score also removes the held-out sentence from training. Average recall counts every emotion equally, and guessing scores 20%.
+The 95% range comes from resampling speakers.
+
+Results from real recordings only, 27 December 2026:
+
+| Language | Speakers | Average recall | 95% range | Sentence also new |
+|---|---|---|---|---|
+| Hindi | 8 | 35.0% | 29.8% to 40.4% | 33.9% |
+| Tamil | 22 | 33.6% | 27.2% to 39.6% | 34.0% |
+
+This is below the project's 45% target, so the model isn't ready for the app.
+Only 11 Tamil speakers recorded fear. `hindi_tinkhede` is kept for one final test and hasn't been used.
