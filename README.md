@@ -1,12 +1,27 @@
-# Voice Acting Coach
+<p align="center">
+  <img src="docs/banner.png" alt="ActCoach — Voice Acting Coach" width="100%" />
+</p>
 
-*Working title. Built for the Sarvam Year-End Hackathon.*
+*Built for the Sarvam Year-End Hackathon.*
 
 Get a short scene, hear the other character's line, act your line into the mic, and find out how well your voice
-carried it, with a score out of 100, six bars, one thing you did well and up to two tips. Then hear **your own take,
-corrected** (pitch, pace, pauses and loudness nudged toward a valid way to act it).
+carried it, with a score out of 100, six bars, one thing you did well, and up to two tips. Then hear **your own take,
+corrected** (pitch, pace, pauses, and loudness nudged toward a valid way to act it).
 
 Tamil and English first, then Hindi. Same code for all three.
+
+## Screenshots
+
+### Home
+![Home screen](docs/screenshots/home.png)
+
+| Mic Check | Practice |
+|---|---|
+| ![Mic Check screen](docs/screenshots/mic-check.png) | ![Practice screen](docs/screenshots/practice.png) |
+
+| Scoring | Results |
+|---|---|
+| ![Scoring screen](docs/screenshots/loading.png) | ![Results screen](docs/screenshots/results.png) |
 
 ## The idea
 
@@ -34,16 +49,7 @@ Without the emotion model the app still runs and shows a **Delivery score** (fiv
 
 ## How it works
 
-```
-Browser (Next.js)  ──audio──▶  FastAPI
-                               ffmpeg → 16 kHz mono
-                               Saaras v4 → word times
-                               openSMILE + Praat → dials (vs your mic check)
-                               emotion model → mix  (optional)
-                               scorer → best-matching style
-                               ├─ Sarvam 105B → tips      ┐ in parallel
-                               └─ Praat resynthesis → better take ┘
-```
+![ActCoach Architecture](docs/architecture.png)
 
 No database, no logins. Scenes live in server memory for 2 hours; your baseline lives in your browser; audio is deleted after scoring.
 
