@@ -1,6 +1,10 @@
-# Voice Acting Coach
+<p align="center">
+  <img src="docs/banner.png" alt="ActCoach, the voice acting coach" width="100%" />
+</p>
 
-*Working title. Built for the Sarvam Year-End Hackathon.*
+# ActCoach
+
+*Built for the Sarvam Year-End Hackathon.*
 
 **Live app:** https://actcoach.vercel.app
 
@@ -36,51 +40,198 @@ Without the emotion model the app still runs and shows a **Delivery score** (fiv
 
 ## How it works
 
-```
-Browser (Next.js)  ──audio──▶  FastAPI
-                               ffmpeg → 16 kHz mono
-                               Saaras v4 → word times
-                               openSMILE + Praat → dials (vs your mic check)
-                               emotion model → mix  (optional)
-                               scorer → best-matching style
-                               ├─ Sarvam 105B → tips      ┐ in parallel
-                               └─ Praat resynthesis → better take ┘
-```
+![How ActCoach works, from the browser to the score, tips and better take](docs/architecture.png)
 
 No database, no logins. Scenes live in server memory for 2 hours; your baseline lives in your browser; audio is deleted after scoring.
 
 ## Run it locally
 
-Requirements: Python 3.13, Node 22, a Sarvam API key. ffmpeg on PATH (on Windows dev, `imageio-ffmpeg` from `requirements-dev.txt` is used automatically).
+You need Python 3.13, [uv](https://docs.astral.sh/uv/), Node 22.18 or later and a Sarvam API key.
+On Windows, ffmpeg is included in the packages below. On macOS or Linux, install ffmpeg and use `.venv/bin/` instead of `.venv/Scripts/`.
+
+### Start the backend
+
+**Step 1.** From the repo root, go to the backend folder:
 
 ```bash
-# backend
 cd backend
-uv venv --python 3.13 .venv            # or: python -m venv .venv
-uv pip install --python .venv -r requirements-dev.txt
-cp ../.env.example .env                # then put your SARVAM_API_KEY in it
-.venv/Scripts/python -m uvicorn main:app --port 8000 --workers 1   # (bin/python on macOS/Linux)
-
-# frontend
-cd frontend
-cp .env.local.example .env.local
-npm install
-npm run dev                            # http://localhost:3000
 ```
 
-Tests (Sarvam is mocked): `cd backend && .venv/Scripts/python -m pytest -q`
-
-Try a take from the command line with the real key:
+**Step 2.** Create a Python environment:
 
 ```bash
-python scripts/try_take.py mic.m4a take.m4a ta-IN "the dialogue exactly as written"
+uv venv --python 3.13 .venv
 ```
+
+**Step 3.** Install the packages:
+
+```bash
+uv pip install --python .venv -r requirements-dev.txt
+```
+
+**Step 4.** Create the settings file:
+
+```bash
+cp ../.env.example .env
+```
+
+**Step 5.** Open `backend/.env` and put your Sarvam key in this line:
+
+```ini
+SARVAM_API_KEY=your-sarvam-key-here
+```
+
+**Step 6.** Start the backend and leave this terminal open:
+
+```bash
+.venv/Scripts/python -m uvicorn main:app --port 8000 --workers 1
+```
+
+### Start the frontend
+
+**Step 7.** Open a second terminal at the repo root and go to the frontend folder:
+
+```bash
+cd frontend
+```
+
+**Step 8.** Create the settings file:
+
+```bash
+cp .env.local.example .env.local
+```
+
+**Step 9.** Install the packages:
+
+```bash
+npm install
+```
+
+**Step 10.** Start the frontend:
+
+```bash
+npm run dev
+```
+
+**Step 11.** Open http://localhost:3000 and choose a language.
+
+### Check it
+
+Run these from the `backend` folder.
+
+Run the tests (Sarvam is mocked):
+
+```bash
+.venv/Scripts/python -m pytest -q
+```
+
+Score a recording from the command line with the real key:
+
+```bash
+.venv/Scripts/python scripts/try_take.py mic.m4a take.m4a ta-IN "the dialogue exactly as written"
+```
+
+To put the app online, follow [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
 
 ## Emotion model
 
-`backend/model/emotion.json` is trained from our own recordings with `backend/scripts/train_emotion.py`.
-See `backend/model/README.md` for the format and how to train it. It isn't committed: it needs every speaker's consent.
+![How the emotion model is trained, from real voices to emotion.json](docs/ml-pipeline.png)
+
+The model listens to how a line is said, not the words, and gives a mix of angry, happy, sad, fear and neutral.
+
+| Language | Dataset | Speakers | Clips | Average recall on new speakers |
+|---|---|---|---|---|
+| Hindi | Bhardwaj | 8 | 1,999 | 35.0% |
+| Tamil | EmoTa | 22 | 936 | 33.6% |
+
+Guessing scores 20% and our target is 45%, so **the model is off in the live app for now**.
+
+### Turn on the trained model
+
+**Step 1.** From the repo root, copy the model into the backend:
+
+```bash
+cp ml/trained_model/emotion.json backend/model/emotion.json
+```
+
+**Step 2.** In the backend terminal, press `Ctrl+C`, then start it again:
+
+```bash
+.venv/Scripts/python -m uvicorn main:app --port 8000 --workers 1
+```
+
+**Step 3.** Open http://localhost:8000/api/health. It should show:
+
+```json
+{"ok":true,"emotion_model":true}
+```
+
+### Train it yourself
+
+You need Python 3.12 and a Hugging Face account that has accepted the [EmoTa terms](https://huggingface.co/datasets/aaivu-labs/EmoTa).
+
+**Step 1.** From the repo root, go to the model folder:
+
+```bash
+cd ml
+```
+
+**Step 2.** Create a Python environment:
+
+```bash
+uv venv --python 3.12 .venv
+```
+
+**Step 3.** Install the packages:
+
+```bash
+uv pip install --python .venv -r requirements-dev.txt
+```
+
+**Step 4.** Sign in to Hugging Face:
+
+```bash
+.venv/Scripts/hf auth login
+```
+
+**Step 5.** Download the datasets:
+
+```bash
+.venv/Scripts/python -m download.run_download
+```
+
+**Step 6.** Clean the audio:
+
+```bash
+.venv/Scripts/python -m preprocess.run_preprocess
+```
+
+**Step 7.** Measure the voice features:
+
+```bash
+.venv/Scripts/python -m features.run_features
+```
+
+**Step 8.** Test the model on speakers it hasn't heard:
+
+```bash
+.venv/Scripts/python -m evaluate.run_evaluation
+```
+
+**Step 9.** Train the final model, which is saved as `ml/data/model/emotion.json`:
+
+```bash
+.venv/Scripts/python -m train.run_training
+```
+
+**Step 10.** Copy your new model into the backend, then restart the backend:
+
+```bash
+cp data/model/emotion.json ../backend/model/emotion.json
+```
+
+More detail: [`ml/README.md`](ml/README.md) for the pipeline, and [`backend/model/README.md`](backend/model/README.md) for the file format and dataset credits.
 
 ## Licences
 
-openSMILE is non-commercial only; parselmouth is GPLv3. Heads-up, not legal advice.
+openSMILE is non-commercial only; parselmouth is GPLv3. The trained emotion model is for non-commercial use only. Heads-up, not legal advice.
