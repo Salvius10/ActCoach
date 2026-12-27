@@ -158,3 +158,28 @@ Cinematic look, same behaviour: the state machine, API calls, error paths and st
 - Feeling talk still allowed where measured: a flat read ("Commit to the feeling") and, once `emotion.json` is in,
   when the emotion bar is the best bar or a miss.
 - Backend tests: **174 passed**.
+
+### PR #1 (FlemingJohn): emotion model pipeline reviewed and integrated (27 Dec, lead)
+PR #1 "Redesign the app and add the emotion model pipeline" (187 files) holds three separate things. Taken onto branch
+`integrate-emotion-model` as FlemingJohn's own commits (63, cherry-picked in order, each touches only its folder):
+- **`ml/` pipeline:** pinned-version downloads with checksums and provenance → 16 kHz mono + silence trim (same
+  settings as `train_emotion.py`) → 88 eGeMAPS features → drop the 17 recording-level ones → logistic regression with
+  fit strength chosen on other speakers → leave-one-speaker-out evaluation (plus "sentence also new"), speaker
+  bootstrap ranges → export in the exact `emotion.json` format. Plus a Gemini speech trial (offline, refuses billed
+  projects, not used by the app).
+- **Dataset credits** in `backend/model/README.md`, **`docs/DEPLOYMENT.md`** (checked against the code: env vars,
+  Docker `PORT`, one worker, comma-separated origins; Node fixed to 22.18+), **`docs/architecture.png`**.
+
+Left out: the 135 frontend commits (a blue-and-white redesign that replaces the "On Set" design; it builds, lints,
+typechecks and keeps the same behaviour: mic settings, 25 s cap, mic-switch check, error codes, emotion bar), and the
+banner, screenshots and README rewrite that show it (the results screenshot uses sample bars like 18/20 and 8/8).
+
+**Checks:** `ml` tests 29 passed (Python 3.13, its pinned packages); backend 174 passed. Train/serve match: same
+openSMILE 2.6.0 and 88 feature names in both environments; 5 real clips (English, Tamil) measured the pipeline's way
+and the server's way (Saaras word times) give the same 71 model inputs, median difference 0%, worst 1.1%.
+
+**Model status:** no `emotion.json` in the PR. Its first Hindi + Tamil model: 35.0% (Hindi, 8 speakers) and 33.6%
+(Tamil, 22 speakers) average recall on unseen speakers, chance 20%, target 45%, so it stays off. To train: Hindi
+(Kaggle, ~315 MB) downloads without an account; Tamil EmoTa is gated on Hugging Face (accept its terms, `hf auth
+login`) and is non-commercial with no redistribution. Next idea from the PR: compare each take with the speaker's own
+neutral read. Our mic check is that read, but the saved baseline keeps 6 features, not the 71 the model uses.

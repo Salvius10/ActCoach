@@ -181,6 +181,15 @@ Every error we hit while building: what happened, what caused it, how we fixed i
 - **Fix:** sticky `top` is 96 px; the header is full width with its content on the column.
 - **Status:** fixed.
 
+### E22. `tsc` on a fresh checkout: "Cannot find name 'LayoutProps'"
+- **When:** 27 Dec, reviewing PR #1's frontend in a new worktree.
+- **Cause:** Next.js 16 declares `LayoutProps` / `PageProps` in generated files under `.next/types`; a fresh clone has
+  none until `next dev` or `next build` has run once.
+- **Fix:** run `next build` (or `next dev`) before `tsc --noEmit`, also in CI. Not a code bug.
+- Also seen: pointing the worktree's `node_modules` at another folder (a junction) makes Turbopack fail with
+  "Could not find the Next.js package": it won't resolve files outside the project root. `npm ci` in place fixed it.
+- **Status:** known; nothing to change in the app.
+
 ### Not an error: "It looks like you switched microphones" during the automated browser test
 - Our test replaced the mic with a WebAudio stream; Chrome gives every such stream a new `deviceId`
   (`WebAudio-<uuid>`), so the app correctly asked for a new mic check. Real mics keep a stable id per site.

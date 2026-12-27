@@ -1,9 +1,16 @@
-# Emotion model (placeholder)
+# Emotion model
 
-`emotion.json` is **not here yet**. A teammate is training it from our own recordings.
+`emotion.json` is **not here**, so the app runs in **Delivery score** mode: five bars (pitch, pace, pauses, loudness,
+strength), no emotion bar, total doubled to stay out of 100. `GET /api/health` reports `emotion_model: false`.
 
-Until it arrives the app runs in **Delivery score** mode: five bars (pitch, pace, pauses, loudness, strength),
-no emotion bar, total doubled to stay out of 100. `GET /api/health` reports `emotion_model: false`.
+**How to make it:** the pipeline in [`ml/`](../../ml/README.md) downloads the Hindi and Tamil datasets below, prepares
+them, trains and evaluates; [`docs/DEPLOYMENT.md`](../../docs/DEPLOYMENT.md) Part 3 has the steps.
+`backend/scripts/train_emotion.py` trains the same kind of model from our own recordings (BUILD.md §8).
+
+**Why it's off:** the first Hindi and Tamil model scored 35.0% and 33.6% average recall on speakers it never heard
+(chance 20%), below the project's 45% target. Checked 27 Dec: features the pipeline trains on match what the server
+measures on a take (71 columns, median difference 0%), and its export loads here unchanged, so a better model is a
+drop-in.
 
 ## Drop-in contract
 

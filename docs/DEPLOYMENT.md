@@ -70,7 +70,7 @@ ROUNDS_PER_DAY=400
 
 ## Part 2: Run the frontend
 
-You need Node 22.
+You need Node 22.18 or later (Next.js 16.5 and its tools ask for it).
 
 **Step 1.** Open a second terminal at the repo root and go to the frontend folder:
 
