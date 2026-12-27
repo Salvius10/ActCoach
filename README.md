@@ -146,6 +146,22 @@ The model listens to how a line is said, not the words, and gives a mix of angry
 
 Guessing scores 20% and our target is 45%, so **the model is off in the live app for now**.
 
+### How the pipeline works
+
+1. **Download** (`ml/download/`): gets a fixed version of each dataset, checks the files and records their source and licence.
+2. **Clean** (`ml/preprocess/`): converts every clip to 16 kHz mono and trims the silence at both ends. Duplicate clips and emotions the app doesn't use are left out, and the reason is recorded.
+3. **Measure** (`ml/features/`): openSMILE turns each clip into 88 numbers describing pitch, loudness, voice quality and rhythm. The 17 that depend on recording volume are dropped before training, which leaves 71.
+4. **Evaluate** (`ml/evaluate/`): each of the 30 speakers is held out in turn. A model trained on the other 29 guesses that speaker's emotions, so the scores are always for a voice it hasn't heard.
+5. **Train** (`ml/train/`): the final logistic regression model learns from all 2,935 clips and is saved as `emotion.json`, a 12 KB file of plain numbers.
+
+### How the app uses it
+
+1. The backend loads `emotion.json` when it starts.
+2. For each take, it measures the same 71 numbers with openSMILE.
+3. The model turns them into five shares that add up to 1, for example 0.6 sad, 0.2 fear and 0.2 neutral.
+4. The scorer compares that mix with the scene's target mix and gives up to 50 points for emotion. The more neutral the take sounds, the lower the total score.
+5. If the file isn't there, the app skips this and shows the **Delivery score**.
+
 ### Turn on the trained model
 
 **Step 1.** From the repo root, copy the model into the backend:
