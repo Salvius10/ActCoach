@@ -1,4 +1,3 @@
-import os
 import shutil
 from collections.abc import Iterable, Sequence
 from concurrent.futures import ThreadPoolExecutor
@@ -18,11 +17,11 @@ from shared.dataset_models import (
     SourceClip,
 )
 from shared.pipeline_errors import DatasetIntegrityError
+from shared.worker_count import WORKER_COUNT
 from preprocess.silence_trimmer import trim_silence
 
 MINIMUM_SPEECH_SECONDS = 0.5
 CLIPS_PER_BATCH = 40
-WORKER_COUNT = max(1, (os.cpu_count() or 2) // 2)
 
 
 def preprocess_clips(
