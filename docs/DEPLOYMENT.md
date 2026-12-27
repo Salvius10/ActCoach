@@ -106,7 +106,13 @@ npm run dev
 
 ## Part 3: Connect the emotion model
 
-If you already have `ml/data/model/emotion.json`, skip to step 10. To create it, you need Python 3.12 and a Hugging Face account that has accepted the [EmoTa terms](https://huggingface.co/datasets/aaivu-labs/EmoTa).
+A trained copy is in [`ml/trained_model/emotion.json`](../ml/trained_model/emotion.json). To use it, run this from the repo root, then go to step 11:
+
+```bash
+cp ml/trained_model/emotion.json backend/model/emotion.json
+```
+
+To train it yourself instead, you need Python 3.12 and a Hugging Face account that has accepted the [EmoTa terms](https://huggingface.co/datasets/aaivu-labs/EmoTa).
 
 ### Create the model
 
@@ -238,7 +244,7 @@ docker run --rm -p 8000:8000 --env-file backend/.env actcoach-backend
 
 Run **one container only**. Scenes and usage limits are kept in memory, so a second copy wouldn't share them and a restart clears them.
 
-**To include the model online,** copy `emotion.json` into `backend/model/` before step 1, push that image to a private registry and deploy the image. Git ignores the file, so a host that builds from GitHub won't have it. The model was trained on EmoTa, which is licensed for non-commercial academic use, so ask the EmoTa team before publishing it.
+**To include the model online,** copy `emotion.json` into `backend/model/` before step 1, push that image to a private registry and deploy the image. Git ignores `backend/model/emotion.json`, so a host that builds from GitHub won't turn the model on. The model was trained on EmoTa, which is licensed for non-commercial academic use, so check with the EmoTa team before using it in a public app.
 
 ## Part 5: Put the frontend online
 
