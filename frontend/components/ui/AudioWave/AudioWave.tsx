@@ -9,7 +9,7 @@ interface AudioWaveProps {
   getStream: () => MediaStream | null;
 }
 
-const BAR_COUNT = 36;
+const BAR_COUNT = 28;
 
 export function AudioWave({ active, tone = "blue", getStream }: AudioWaveProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -80,8 +80,10 @@ export function AudioWave({ active, tone = "blue", getStream }: AudioWaveProps) 
       const width = canvas.width;
       const height = canvas.height;
       context.clearRect(0, 0, width, height);
-      const gap = 3 * dpr;
-      const barWidth = (width - gap * (BAR_COUNT - 1)) / BAR_COUNT;
+      if (width < 4 || height < 2) return;
+      const gap = Math.min(3 * dpr, width / (BAR_COUNT * 2.2));
+      const barWidth = Math.max(1, (width - gap * (BAR_COUNT - 1)) / BAR_COUNT);
+      const radius = Math.max(0, Math.min(barWidth / 2, 3 * dpr));
 
       for (let index = 0; index < BAR_COUNT; index += 1) {
         const value = active ? levels[index] : 0;
@@ -99,7 +101,7 @@ export function AudioWave({ active, tone = "blue", getStream }: AudioWaveProps) 
           context.fillStyle = `rgba(37, 99, 235, ${fade})`;
         }
         context.beginPath();
-        context.roundRect(x, y, barWidth, barHeight, Math.min(barWidth / 2, 3 * dpr));
+        context.roundRect(x, y, barWidth, barHeight, radius);
         context.fill();
       }
     };
