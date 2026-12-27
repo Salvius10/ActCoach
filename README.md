@@ -2,6 +2,8 @@
 
 *Working title. Built for the Sarvam Year-End Hackathon.*
 
+**Live app:** https://actcoach.vercel.app
+
 Get a short scene, hear the other character's line, act your line into the mic, and find out how well your voice
 carried it, with a score out of 100, six bars, one thing you did well and up to two tips. Then hear **your own take,
 corrected** (pitch, pace, pauses and loudness nudged toward a valid way to act it).
