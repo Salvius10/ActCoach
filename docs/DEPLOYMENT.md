@@ -5,7 +5,7 @@ How to run ActCoach on your computer, connect the emotion model to the backend a
 | Part | Runs on | Talks to |
 |---|---|---|
 | Frontend (`frontend/`) | Vercel | The backend, at `NEXT_PUBLIC_API_URL` |
-| Backend (`backend/`) | One Docker container | Sarvam, using `SARVAM_API_KEY` |
+| Backend (`backend/`) | Vercel, as a Docker container | Sarvam, using `SARVAM_API_KEY` |
 | Emotion model (`backend/model/emotion.json`) | Inside the backend | Nothing |
 
 The model is a 12 KB file, so it needs no GPU, separate server or extra ML library.
@@ -15,9 +15,7 @@ The model is a 12 KB file, so it needs no GPU, separate server or extra ML libra
 1. [Run the backend](#part-1-run-the-backend)
 2. [Run the frontend](#part-2-run-the-frontend)
 3. [Connect the emotion model](#part-3-connect-the-emotion-model)
-4. [Put the backend online](#part-4-put-the-backend-online)
-5. [Put the frontend online](#part-5-put-the-frontend-online)
-6. [Connect the two and check](#part-6-connect-the-two-and-check)
+4. [Put the app online with Vercel](#part-4-put-the-app-online-with-vercel)
 
 ## Part 1: Run the backend
 
@@ -212,98 +210,97 @@ To turn the model off, delete `backend/model/emotion.json` and restart the backe
 5. The backend compares the shares with the scene's target emotions. This is worth 50 of the 100 points, and a neutral read lowers the total.
 6. The frontend shows the score name, total, bars and tips. The five shares stay in the backend.
 
-## Part 4: Put the backend online
+## Part 4: Put the app online with Vercel
 
-**Step 1.** From the repo root, build the container:
+The live app runs at https://actcoach.vercel.app. One Vercel project holds both parts. [`vercel.json`](../vercel.json) sends `/api/...` to the backend container and everything else to the frontend, so they share one address. You need the [Vercel CLI](https://vercel.com/docs/cli), but not Docker, because Vercel builds the image.
 
-```bash
-docker build -t actcoach-backend backend
-```
-
-**Step 2.** Stop the local backend if it's running, then start the container:
-
-```bash
-docker run --rm -p 8000:8000 --env-file backend/.env actcoach-backend
-```
-
-**Step 3.** Open http://localhost:8000/api/health and check that `ok` is `true`.
-
-**Step 4.** Deploy it to any host that runs Docker. On Render, for example, create a **Web Service** from this repo, choose **Docker** and set **Root Directory** to `backend`.
-
-**Step 5.** Add these settings on the host, then deploy:
-
-| Backend setting | Required | Value online |
-|---|---|---|
-| `SARVAM_API_KEY` | Yes | Your Sarvam key. Never commit it |
-| `ALLOWED_ORIGIN` | Yes | The frontend's address. Use `http://localhost:3000` until Part 6 |
-| `ROUNDS_PER_VISITOR_HOUR` | No | Requests of each type allowed per visitor per hour, 20 by default |
-| `ROUNDS_PER_DAY` | No | Requests of each type allowed per day in total, 400 by default |
-| `PORT` | No | Leave it out unless the host asks for it. The default is 8000, and Render sets its own |
-
-**Step 6.** Open `https://your-backend-address/api/health` and check that `ok` is `true`.
-
-Run **one container only**. Scenes and usage limits are kept in memory, so a second copy wouldn't share them and a restart clears them.
-
-**To include the model online,** copy `emotion.json` into `backend/model/` before step 1, push that image to a private registry and deploy the image. Git ignores `backend/model/emotion.json`, so a host that builds from GitHub won't turn the model on. The model was trained on EmoTa, which is licensed for non-commercial academic use, so check with the EmoTa team before using it in a public app.
-
-## Part 5: Put the frontend online
-
-You need the [Vercel CLI](https://vercel.com/docs/cli).
-
-**Step 1.** From the repo root, go to the frontend folder:
-
-```bash
-cd frontend
-```
-
-**Step 2.** Sign in to Vercel:
+**Step 1.** Sign in to Vercel:
 
 ```bash
 vercel login
 ```
 
-**Step 3.** Create or choose the Vercel project:
+**Step 2.** From the repo root, create or choose the project:
 
 ```bash
 vercel link
 ```
 
-**Step 4.** Add the backend's address. When asked for the value, enter its HTTPS address, such as `https://your-backend.onrender.com`:
+**Step 3.** Add your Sarvam key as a secret. Paste it when asked:
 
 ```bash
-vercel env add NEXT_PUBLIC_API_URL --environment production
+vercel env add SARVAM_API_KEY --environment preview,production --sensitive
 ```
 
-**Step 5.** Deploy, then copy the address it prints:
+**Step 4.** Add the backend's port. Enter `8000` when asked:
 
 ```bash
-vercel --prod
+vercel env add PORT --environment preview,production
 ```
 
-`NEXT_PUBLIC_API_URL` is read when the frontend is built, so repeat step 5 after changing it. If you import the repo on the Vercel website instead, set **Root Directory** to `frontend`.
+**Step 5.** Tell the frontend to use its own address. Enter `/` when asked:
 
-## Part 6: Connect the two and check
-
-**Step 1.** On the backend host, set `ALLOWED_ORIGIN` to the frontend's address, with no slash at the end. Separate several addresses with commas:
-
-```ini
-ALLOWED_ORIGIN=https://your-app.vercel.app
+```bash
+vercel env add NEXT_PUBLIC_API_URL --environment preview,production
 ```
 
-**Step 2.** Redeploy the backend.
+**Step 6.** Limit how much of your Sarvam credit visitors can use. The live app uses `10` here:
 
-**Step 3.** Open the frontend on a phone and finish one round: mic check, scene, recording and results.
+```bash
+vercel env add ROUNDS_PER_VISITOR_HOUR --environment preview,production
+```
+
+**Step 7.** Set the daily limit. The live app uses `100`:
+
+```bash
+vercel env add ROUNDS_PER_DAY --environment preview,production
+```
+
+**Step 8.** Deploy a private test version. **A new project's first deployment is public**, whichever command you use:
+
+```bash
+vercel deploy --target preview
+```
+
+**Step 9.** Open the address it prints, signed in to Vercel, and finish one round: mic check, scene, recording and results.
+
+**Step 10.** Make it public:
+
+```bash
+vercel deploy --prod
+```
+
+**Step 11.** Open `https://your-app.vercel.app/api/health` and check that `ok` is `true`.
+
+Settings only apply to new deployments, so deploy again after changing one.
+
+| Setting | Required | Value on Vercel |
+|---|---|---|
+| `SARVAM_API_KEY` | Yes | Your Sarvam key. Never commit it |
+| `PORT` | Yes | `8000` |
+| `NEXT_PUBLIC_API_URL` | Yes | `/` |
+| `ROUNDS_PER_VISITOR_HOUR` | No | Requests of each type allowed per visitor per hour, 20 by default |
+| `ROUNDS_PER_DAY` | No | Requests of each type allowed per day in total, 400 by default |
+| `ALLOWED_ORIGIN` | No | Only needed when the frontend is on a different address |
+
+**Scenes and limits are kept in memory.** Vercel stops the backend after 5 minutes without visitors, which clears both. The user then sees "This scene has expired" and picks a new one. If Vercel starts a second copy during busy times, the copies don't share scenes or limits.
+
+**The emotion model stays off online,** because git ignores `backend/model/emotion.json` and it isn't uploaded. The model was trained on EmoTa, which is licensed for non-commercial academic use, so check with the EmoTa team before using it in a public app.
+
+### Use another host for the backend
+
+Any host that runs Docker works. Build from the `backend` folder, run one container only and set `SARVAM_API_KEY`. Then set `ALLOWED_ORIGIN` to the frontend's address, with no slash at the end, and `NEXT_PUBLIC_API_URL` to the backend's HTTPS address. This hasn't been tested.
 
 ## If something goes wrong
 
 | Problem | Fix |
 |---|---|
 | Backend stops with `KeyError: 'SARVAM_API_KEY'` | The key is missing from the host's settings or `backend/.env` |
-| Browser shows a CORS error | `ALLOWED_ORIGIN` must match the frontend address exactly, with no slash at the end |
+| Browser shows a CORS error | On Vercel, set `NEXT_PUBLIC_API_URL` to `/`. With separate hosts, `ALLOWED_ORIGIN` must match the frontend address exactly, with no slash at the end |
 | Frontend still calls `localhost:8000` | Set `NEXT_PUBLIC_API_URL`, then deploy the frontend again |
 | Score says "Delivery score" with the model installed | Check that `backend/model/emotion.json` exists, then restart the backend or rebuild the image |
 | Microphone is blocked | Browsers only allow it on HTTPS or `localhost` |
-| First request is very slow | Free hosts sleep when idle. Open the app a few minutes before a demo |
+| First request is slow | The backend stops when idle. Open the app just before a demo |
 
 ## API
 
@@ -322,7 +319,8 @@ Languages are `en-IN`, `hi-IN` and `ta-IN`. Recordings can be up to 5 MB. Errors
 On 27 December 2026, on Windows:
 
 - **Works:** installing and starting the backend, its settings, the backend tests, and scoring a take with the model on and off (with Sarvam replaced by a stand-in)
-- **Not tested yet:** the Docker image, Render, Vercel, and a full round online
+- **Works online:** the Docker image, and full Tamil and Hindi rounds on Vercel, using a computer voice
+- **Not tested yet:** a phone microphone online, and hosts other than Vercel
 
 ## Licences
 
