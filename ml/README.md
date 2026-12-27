@@ -52,6 +52,7 @@ Never commit or share anything in `data/`. The Bhardwaj archive also holds speak
 - `data/features/acoustic_features.csv`: voice features of every training clip
 - `data/evaluation/report.json` and `predictions.csv`: scores and every held-out prediction
 - `data/model/emotion.json`: trained model, in the format described in `backend/model/README.md`
+- `trained_model/emotion.json`: the committed copy from 27 December 2026, for non-commercial use only. Dataset credits are in `backend/model/README.md`
 
 ## Evaluation
 
