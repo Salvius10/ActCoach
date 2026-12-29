@@ -1,0 +1,267 @@
+{
+  "voice": "Avinash",
+  "model": "timbre-v3.0",
+  "totalDuration": 201.0,
+  "lines": [
+    {
+      "line": "01",
+      "file": "01.wav",
+      "text": "You know the line. But can your voice carry it?",
+      "start": 2.6,
+      "end": 5.68,
+      "duration": 3.08,
+      "slotStart": 2.6,
+      "slotEnd": 5.8
+    },
+    {
+      "line": "02",
+      "file": "02.wav",
+      "text": "This is ActCoach, a voice acting coach built with Sarvam. Act a short scene, and see how well your voice carried it.",
+      "start": 5.9,
+      "end": 13.27,
+      "duration": 7.37,
+      "slotStart": 5.9,
+      "slotEnd": 13.4
+    },
+    {
+      "line": "03",
+      "file": "03.wav",
+      "text": "Hear the cue, act your line, and get instant voice feedback.",
+      "start": 13.7,
+      "end": 17.6,
+      "duration": 3.9,
+      "slotStart": 13.7,
+      "slotEnd": 18.3
+    },
+    {
+      "line": "04",
+      "file": "04.wav",
+      "text": "Rehearsing alone gives you nothing back. No one reads the other line, there is no single right reading, and you need a score you can trust.",
+      "start": 22.8,
+      "end": 31.08,
+      "duration": 8.28,
+      "slotStart": 22.8,
+      "slotEnd": 31.8
+    },
+    {
+      "line": "05",
+      "file": "05.wav",
+      "text": "Under the hood, ActCoach has three parts: a Next.js app, a FastAPI server, and three Sarvam models.",
+      "start": 32.1,
+      "end": 38.65,
+      "duration": 6.55,
+      "slotStart": 32.1,
+      "slotEnd": 38.9
+    },
+    {
+      "line": "06",
+      "file": "06.wav",
+      "text": "When you ask for a scene, Sarvam 105B writes it with two or three valid ways to act it, and Bulbul voices the other character.",
+      "start": 39.9,
+      "end": 48.49,
+      "duration": 8.59,
+      "slotStart": 39.9,
+      "slotEnd": 48.5
+    },
+    {
+      "line": "07",
+      "file": "07.wav",
+      "text": "Your take goes to the server. ffmpeg converts it, and Saaras v4 returns the time of every word you said.",
+      "start": 49.4,
+      "end": 56.59,
+      "duration": 7.19,
+      "slotStart": 49.4,
+      "slotEnd": 56.6
+    },
+    {
+      "line": "08",
+      "file": "08.wav",
+      "text": "The engine measures pitch, pace, pauses, loudness and strength against your sound check, and our emotion model reads the feeling.",
+      "start": 57.4,
+      "end": 65.59,
+      "duration": 8.19,
+      "slotStart": 57.4,
+      "slotEnd": 65.6
+    },
+    {
+      "line": "09",
+      "file": "09.wav",
+      "text": "Plain code compares your take with every valid way to act it. The closest match is your score. No LLM judges you.",
+      "start": 66.4,
+      "end": 73.99,
+      "duration": 7.59,
+      "slotStart": 66.4,
+      "slotEnd": 74.0
+    },
+    {
+      "line": "10",
+      "file": "10.wav",
+      "text": "Then, in parallel, Sarvam 105B turns the misses into tips, and Praat builds your better take.",
+      "start": 74.9,
+      "end": 81.89,
+      "duration": 6.99,
+      "slotStart": 74.9,
+      "slotEnd": 81.9
+    },
+    {
+      "line": "11",
+      "file": "11.wav",
+      "text": "There is no database. Scenes stay in memory for two hours, and audio is deleted after scoring.",
+      "start": 82.9,
+      "end": 88.69,
+      "duration": 5.79,
+      "slotStart": 82.9,
+      "slotEnd": 88.7
+    },
+    {
+      "line": "12",
+      "file": "12.wav",
+      "text": "Built with Next.js, FastAPI, Sarvam 105B, Saaras and Bulbul, openSMILE, Praat, and our own emotion model.",
+      "start": 89.1,
+      "end": 96.09,
+      "duration": 6.99,
+      "slotStart": 89.1,
+      "slotEnd": 96.1
+    },
+    {
+      "line": "13",
+      "file": "13.wav",
+      "text": "Let's see it in action. First, pick a language: English, Tamil or Hindi. We choose English.",
+      "start": 96.5,
+      "end": 103.65,
+      "duration": 7.15,
+      "slotStart": 96.5,
+      "slotEnd": 104.3
+    },
+    {
+      "line": "14",
+      "file": "14.wav",
+      "text": "Then a quick sound check. You read one everyday line, so ActCoach learns how your normal voice sounds.",
+      "start": 105.7,
+      "end": 112.42,
+      "duration": 6.72,
+      "slotStart": 105.7,
+      "slotEnd": 113.7
+    },
+    {
+      "line": "15",
+      "file": "15.wav",
+      "text": "Every take is measured against this baseline, not against someone else's voice.",
+      "start": 114.3,
+      "end": 119.23,
+      "duration": 4.93,
+      "slotStart": 114.3,
+      "slotEnd": 119.9
+    },
+    {
+      "line": "16",
+      "file": "16.wav",
+      "text": "Next, pick a mood. We tap Dying Villain, and ActCoach hands us a scene to play.",
+      "start": 120.5,
+      "end": 126.02,
+      "duration": 5.52,
+      "slotStart": 120.5,
+      "slotEnd": 128.5
+    },
+    {
+      "line": "17",
+      "file": "17.wav",
+      "text": "Each scene has a short setup, the other character's line, and your own line to act. Here, you're a crime boss who has just lost.",
+      "start": 130.1,
+      "end": 138.4,
+      "duration": 8.3,
+      "slotStart": 130.1,
+      "slotEnd": 139.5
+    },
+    {
+      "line": "18",
+      "file": "18.wav",
+      "text": "Press the mic. ActCoach plays the other character's cue first.",
+      "start": 140.4,
+      "end": 144.29,
+      "duration": 3.89,
+      "slotStart": 140.4,
+      "slotEnd": 145.4
+    },
+    {
+      "line": "19",
+      "file": "19.wav",
+      "text": "When the cue ends, recording starts. You act your line in one take.",
+      "start": 146.1,
+      "end": 150.75,
+      "duration": 4.65,
+      "slotStart": 146.1,
+      "slotEnd": 153.1
+    },
+    {
+      "line": "20",
+      "file": "20.wav",
+      "text": "When you finish, press stop, and the take is scored in a few seconds.",
+      "start": 153.7,
+      "end": 158.04,
+      "duration": 4.34,
+      "slotStart": 153.7,
+      "slotEnd": 160.1
+    },
+    {
+      "line": "21",
+      "file": "21.wav",
+      "text": "Your score is out of a hundred, measured from your voice. This take got sixty-one, played as mocking triumph.",
+      "start": 161.1,
+      "end": 168.29,
+      "duration": 7.19,
+      "slotStart": 161.1,
+      "slotEnd": 168.3
+    },
+    {
+      "line": "22",
+      "file": "22.wav",
+      "text": "Director's notes give one thing that worked and up to two tips.",
+      "start": 169.0,
+      "end": 173.08,
+      "duration": 4.08,
+      "slotStart": 169.0,
+      "slotEnd": 174.7
+    },
+    {
+      "line": "23",
+      "file": "23.wav",
+      "text": "The readout shows six bars: emotion, pitch, pace, pauses, loudness and strength.",
+      "start": 175.3,
+      "end": 181.89,
+      "duration": 6.59,
+      "slotStart": 175.3,
+      "slotEnd": 181.9
+    },
+    {
+      "line": "24",
+      "file": "24.wav",
+      "text": "Finally, press play on the better take.",
+      "start": 182.5,
+      "end": 185.08,
+      "duration": 2.58,
+      "slotStart": 182.5,
+      "slotEnd": 186.5
+    },
+    {
+      "line": "25",
+      "file": "25.wav",
+      "text": "It's your own recording, nudged toward the target pitch, pace, pauses and loudness.",
+      "start": 187.3,
+      "end": 193.38,
+      "duration": 6.08,
+      "slotStart": 187.3,
+      "slotEnd": 194.5
+    },
+    {
+      "line": "26",
+      "file": "26.wav",
+      "text": "ActCoach. Every line deserves a second take.",
+      "start": 195.4,
+      "end": 198.58,
+      "duration": 3.18,
+      "slotStart": 195.4,
+      "slotEnd": 198.9
+    }
+  ]
+}
